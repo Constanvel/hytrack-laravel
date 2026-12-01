@@ -8,7 +8,7 @@ enum UserRole: string
     case Staff = 'staff';
     case Manager = 'manager';
 
-    /** Landing page after login. */
+    /** Halaman pertama setelah login. */
     public function home(): string
     {
         return match ($this) {
@@ -18,7 +18,7 @@ enum UserRole: string
         };
     }
 
-    /** Whether a page belongs to this role's area, so a stale intended URL is not followed into a 403. */
+    /** Apakah halaman ini milik area role tersebut, agar URL tujuan lama tidak berujung di halaman 403. */
     public function owns(string $path): bool
     {
         $area = fn (string $home) => $path === $home || str_starts_with($path, $home.'/');

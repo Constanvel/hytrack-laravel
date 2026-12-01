@@ -6,26 +6,28 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 
 /**
- * What every outside API HyTrack calls has in common: settings under config/services.php
- * ("services.<name>.*"), an API key that only lives in the server environment, a JSON
- * request carrying that key in a header, and short timeouts so a slow gateway cannot hold
- * up the page. Subclasses (WhatsApp, GeminiChat) add what they send.
+ * INHERITANCE (pewarisan) dan ABSTRACTION (abstraksi): class induk untuk semua API luar yang
+ * dipanggil HyTrack. Kesamaan mereka ditulis sekali di sini: pengaturan di config/services.php
+ * ("services.<nama>.*"), API key yang hanya ada di environment server, request JSON yang membawa
+ * key itu di header, dan timeout pendek agar gateway yang lambat tidak menahan halaman.
+ * Class anak (WhatsApp, GeminiChat) cukup menambahkan apa yang mereka kirim.
+ * Class ini abstract, jadi tidak bisa dibuat object-nya langsung dengan new HttpGateway.
  */
 abstract class HttpGateway
 {
-    /** The block in config/services.php, e.g. "wangsaf". */
+    /** Nama blok di config/services.php, mis. "wangsaf". Wajib diisi class anak. */
     abstract protected function service(): string;
 
-    /** The header that carries the API key. */
+    /** Nama header yang membawa API key. Wajib diisi class anak. */
     abstract protected function keyHeader(): string;
 
-    /** Off until the key is set, so the app keeps working without the gateway. */
+    /** Mati sampai key diisi, jadi aplikasi tetap berjalan tanpa gateway. */
     public function enabled(): bool
     {
         return $this->key() !== '';
     }
 
-    /** Trimmed: a value pasted or piped into the host's settings often ends with a newline. */
+    /** Di-trim: nilai yang ditempel ke pengaturan hosting sering berakhiran baris baru (enter). */
     protected function setting(string $name): string
     {
         return trim((string) config("services.{$this->service()}.{$name}"));

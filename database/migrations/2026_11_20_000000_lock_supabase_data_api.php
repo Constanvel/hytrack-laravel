@@ -4,12 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Supabase exposes every table in the public schema through its Data API (PostgREST) to
- * the anon and authenticated roles. HyTrack talks to Postgres only from Laravel on the
- * server, so those roles get no access at all: grants revoked, row level security on with
- * no policies (Laravel connects as the table owner, which RLS does not restrict), and the
- * same for tables later migrations create. Does nothing on MySQL, SQLite or Postgres
- * servers without these roles (Neon, local).
+ * Supabase membuka setiap tabel di schema public lewat Data API (PostgREST) untuk role anon
+ * dan authenticated. HyTrack hanya mengakses Postgres dari Laravel di server, jadi role itu
+ * tidak diberi akses sama sekali: hak akses dicabut, row level security aktif tanpa policy
+ * (Laravel terhubung sebagai pemilik tabel, yang tidak dibatasi RLS), dan hal yang sama untuk
+ * tabel dari migrasi berikutnya. Tidak melakukan apa pun di MySQL, SQLite, atau server Postgres
+ * yang tidak punya role tersebut (Neon, lokal).
  */
 return new class extends Migration
 {
@@ -31,7 +31,7 @@ return new class extends Migration
         DB::statement('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM '.self::ROLES);
     }
 
-    /** Access stays closed on rollback: reopening patient data to the public API is never wanted. */
+    /** Akses tetap tertutup saat rollback: membuka data pasien ke API publik tidak pernah diinginkan. */
     public function down(): void {}
 
     private function supabase(): bool

@@ -13,8 +13,8 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * What the frontend receives about a visit. Expects doctor, polyclinic, patient
- * and pharmacyOrder to be loaded.
+ * Data kunjungan yang dikirim ke frontend. Relasi doctor, polyclinic, patient, dan
+ * pharmacyOrder harus sudah dimuat.
  */
 final class VisitView
 {
@@ -33,7 +33,7 @@ final class VisitView
             'time' => $queue->doctor->scheduleLabel(),
             'isToday' => $queue->service_date === HospitalTime::today(),
             'checkInCode' => $queue->checkInCode(),
-            // No QR for a cancelled booking: it can no longer be used at the desk.
+            // Tidak ada QR untuk booking yang dibatalkan: tidak bisa dipakai lagi di meja check-in.
             'checkInQr' => $queue->queue_status === QueueStatus::Cancelled ? '' : CheckInTicket::payload($queue),
             'checkedInAt' => HospitalTime::clock($queue->checkin_at),
             'cancelReason' => $queue->queue_status === QueueStatus::Cancelled ? $queue->cancel_reason : null,
@@ -42,16 +42,16 @@ final class VisitView
             'leadMinutes' => config('hytrack.check_in_lead_minutes'),
             'travelMinutes' => config('hytrack.travel_minutes'),
             'companionActive' => $queue->companionShares()->live()->exists(),
-            // For the summary once the visit is done (Figma 43:2 frame 10).
+            // Untuk ringkasan setelah kunjungan selesai (Figma 43:2 frame 10).
             'laboratoryDone' => $queue->journey(JourneyStage::Laboratory)?->stage_status === StageStatus::Done,
         ];
     }
 
     /**
-     * The view for an accepted companion (Figma 27:303): progress, location and the journey
-     * so far. Short name only; no check-in code, address or anything medical. The phone
-     * number is there for the "Hubungi pasien" button the patient agreed to by inviting.
-     * Expects journeys to be loaded as well.
+     * Tampilan untuk pendamping yang sudah menerima undangan (Figma 27:303): progres, lokasi, dan
+     * perjalanan sejauh ini. Hanya nama singkat; tanpa kode check-in, alamat, atau data medis. Nomor
+     * ponsel disertakan untuk tombol "Hubungi pasien", yang disetujui pasien saat mengundang.
+     * Relasi journeys juga harus sudah dimuat.
      *
      * @return array<string, mixed>
      */
@@ -59,7 +59,7 @@ final class VisitView
     {
         $status = $queue->queue_status;
         $stage = fn (JourneyStage $stage) => $queue->journey($stage);
-        // Where the patient is, or is heading, at this stage.
+        // Tempat pasien berada, atau yang sedang dituju, pada tahap ini.
         [$place, $room] = match ($status) {
             QueueStatus::Booked => ['Belum check-in', $stage(JourneyStage::CheckIn)?->room_location],
             QueueStatus::Laboratory => ['Laboratorium', $stage(JourneyStage::Laboratory)?->room_location],
@@ -87,7 +87,7 @@ final class VisitView
             'checkedInAt' => HospitalTime::clock($queue->checkin_at),
             'place' => $place,
             'placeDetail' => $room,
-            // Finished stages from patient_journeys, then where the visit is now.
+            // Tahap yang selesai dari patient_journeys, lalu posisi kunjungan saat ini.
             'timeline' => [
                 ...$queue->journeys->where('stage_status', StageStatus::Done)->map(fn ($row) => [
                     'label' => $labels[$row->stage_order],
@@ -97,7 +97,7 @@ final class VisitView
                 ['label' => $current, 'time' => null, 'current' => true],
             ],
             'next' => $next,
-            // Informasi kunjungan: the service day and the doctor's session, no doctor name.
+            // Informasi kunjungan: hari layanan dan sesi praktik dokter, tanpa nama dokter.
             'day' => $queue->service_date === HospitalTime::today() ? 'Hari ini' : HospitalTime::dateLabel($queue->service_date),
             'schedule' => $queue->doctor->scheduleLabel(),
             'endsAt' => ($queue->service_date === HospitalTime::today() ? 'hari ini' : HospitalTime::dateLabel($queue->service_date))
@@ -106,7 +106,7 @@ final class VisitView
     }
 
     /**
-     * Riwayat kunjungan: every ticket of the patient, newest service date first (web and API).
+     * Riwayat kunjungan: semua tiket pasien, tanggal layanan terbaru di atas (web dan API).
      *
      * @return list<array<string, mixed>>
      */
@@ -123,11 +123,11 @@ final class VisitView
                 'doctor' => $queue->doctor->doctor_name,
                 'date' => HospitalTime::dateLabel($queue->service_date),
                 'time' => $queue->doctor->scheduleLabel(),
-                // Card heading "28 Oktober 2026 · 09.00": check-in time, else the session start.
+                // Judul kartu "28 Oktober 2026 · 09.00": jam check-in, atau jam mulai praktik bila belum check-in.
                 'day' => CarbonImmutable::parse($queue->service_date)->locale('id')->translatedFormat('j F Y'),
                 'clock' => HospitalTime::clock($queue->checkin_at) ?? substr($queue->doctor->scheduleLabel(), 0, 5),
                 'status' => $queue->queue_status->value,
-                // A booking left unconfirmed on an earlier date was never checked in.
+                // Booking yang tidak dikonfirmasi di tanggal lama berarti tidak pernah check-in.
                 'statusLabel' => $queue->queue_status === QueueStatus::Booked && $queue->service_date < HospitalTime::today()
                     ? 'Tidak check-in'
                     : $queue->queue_status->label(),
@@ -139,7 +139,7 @@ final class VisitView
 
     /**
      * Figma 43:2 frame 08: "15–25 menit · Perkiraan siap 10.30–10.40".
-     * ponytail: a fixed 25–35 minute preparation window from receipt; use pharmacy history if it drifts.
+     * ponytail: jendela penyiapan tetap 25–35 menit sejak resep diterima; pakai riwayat farmasi bila meleset.
      *
      * @return array{readyIn: ?string, readyBetween: ?string}
      */

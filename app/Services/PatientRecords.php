@@ -12,18 +12,18 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Data pasien: the account holder's own record plus the family members they manage.
- * Shared by the web screens and the Android API.
+ * Data pasien: data pemilik akun sendiri ditambah anggota keluarga yang ia kelola.
+ * Dipakai layar web dan API Android.
  */
 class PatientRecords
 {
-    /** @return list<Patient> own record first */
+    /** @return list<Patient> data sendiri di urutan pertama */
     public function list(Patient $owner): array
     {
         return [$owner, ...$owner->dependents()->orderBy('patient_id')->get()];
     }
 
-    /** Only the account holder's own record or one they manage; anything else does not exist for them. */
+    /** Hanya data pemilik akun atau yang ia kelola; data lain dianggap tidak ada baginya. */
     public function find(Patient $owner, int $id): Patient
     {
         $patient = Patient::find($id);
@@ -39,7 +39,7 @@ class PatientRecords
     {
         $data = $this->validate($request);
 
-        // The same person entered twice under one account is the same record.
+        // Orang yang sama dimasukkan dua kali di satu akun tetap dianggap satu data.
         $duplicate = $owner->dependents()->whereRaw('lower(full_name) = ?', [mb_strtolower($data['full_name'])])
             ->whereDate('birth_date', $data['birth_date'])->exists()
             || (mb_strtolower($owner->full_name) === mb_strtolower($data['full_name'])
@@ -58,7 +58,7 @@ class PatientRecords
         DB::transaction(function () use ($patient, $data) {
             $patient->update($data);
 
-            // The own number is also the sign-in name of accounts created by sign-up.
+            // Nomor sendiri juga menjadi nama login akun yang dibuat lewat pendaftaran.
             $user = $patient->user;
             if ($user && preg_match('/^\d+$/', $user->username)) {
                 $user->update(['username' => Patient::normalizePhone($data['phone_number'])]);
@@ -69,9 +69,9 @@ class PatientRecords
     }
 
     /**
-     * Removes a family member from the account's list. The account's own record is the
-     * account itself and cannot go. Service history is never deleted: a record with visits
-     * or notifications is only detached from this account, otherwise it is deleted.
+     * Menghapus anggota keluarga dari daftar akun. Data milik akun itu sendiri adalah akunnya,
+     * jadi tidak bisa dihapus. Riwayat layanan tidak pernah dihapus: data yang punya kunjungan
+     * atau notifikasi hanya dilepas dari akun ini, selain itu datanya dihapus.
      */
     public function delete(Patient $owner, Patient $patient): void
     {
@@ -121,7 +121,7 @@ class PatientRecords
             'postal_code.digits' => 'Kode pos terdiri dari 5 angka.',
         ]);
 
-        // An account's own number signs it in, so no other account may use it.
+        // Nomor milik akun dipakai untuk login, jadi akun lain tidak boleh memakainya.
         if ($patient?->user_id) {
             $taken = Patient::whereNotNull('user_id')->where('patient_id', '!=', $patient->patient_id)->wherePhone($data['phone'])->exists()
                 || User::where('username', $data['phone'])->where('user_id', '!=', $patient->user_id)->exists();

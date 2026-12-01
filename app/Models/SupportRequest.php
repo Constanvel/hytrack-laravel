@@ -6,7 +6,7 @@ use App\Enums\SupportStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A doctor's referral to laboratory or radiology (Figma 47:2 frame 33). */
+/** Rujukan dokter ke laboratorium atau radiologi (Figma 47:2 frame 33). */
 class SupportRequest extends Model
 {
     protected $primaryKey = 'support_request_id';
@@ -46,7 +46,7 @@ class SupportRequest extends Model
         return sprintf('PNJ-%03d', $this->support_request_id);
     }
 
-    /** "Laboratorium", from config('hytrack.support_units'). */
+    /** "Laboratorium", diambil dari config('hytrack.support_units'). */
     public function unitLabel(): string
     {
         return config("hytrack.support_units.{$this->unit}", ucfirst($this->unit));

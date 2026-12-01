@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Master data CRUD for polyclinics, on the staff dashboard ("Data poliklinik").
- * Read is the list in StaffController@index; these routes are behind auth + role:staff.
+ * CRUD data master poliklinik di dasbor petugas ("Data poliklinik").
+ * Bagian Read adalah daftar di StaffController@index; route ini dilindungi auth + role:staff.
  */
 class PolyclinicController extends Controller
 {
@@ -29,9 +29,9 @@ class PolyclinicController extends Controller
     }
 
     /**
-     * Archives the polyclinic, whatever still uses it: it leaves the lists and booking, while
-     * doctors and queues keep it, so no visit history is lost. Ongoing queues stay on the
-     * live dashboard until staff finish them.
+     * Mengarsipkan poliklinik, walaupun masih dipakai: poli hilang dari daftar dan pemesanan,
+     * tetapi dokter dan antrean tetap terhubung, sehingga riwayat kunjungan tidak hilang.
+     * Antrean yang masih berjalan tetap tampil di dasbor sampai petugas menyelesaikannya.
      */
     public function destroy(Polyclinic $polyclinic): RedirectResponse|JsonResponse
     {
@@ -52,7 +52,7 @@ class PolyclinicController extends Controller
         $data = $request->validate([
             'name' => [
                 'required', 'string', 'min:3', 'max:100',
-                // An archived polyclinic frees its name for a new one.
+                // Poliklinik yang diarsipkan membebaskan namanya untuk poliklinik baru.
                 Rule::unique('polyclinics', 'polyclinic_name')->ignore($current?->polyclinic_id, 'polyclinic_id')->whereNull('archived_at'),
             ],
             'room' => ['nullable', 'string', 'max:100'],

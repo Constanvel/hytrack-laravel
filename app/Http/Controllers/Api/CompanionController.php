@@ -10,7 +10,7 @@ use App\Support\VisitView;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Android app: the same invitation rules as the web (App\Services\CompanionInvitations). */
+/** Aplikasi Android: aturan undangan pendamping sama dengan web (App\Services\CompanionInvitations). */
 class CompanionController extends Controller
 {
     public function __construct(private readonly CompanionInvitations $invitations) {}
@@ -24,7 +24,7 @@ class CompanionController extends Controller
         ]);
     }
 
-    /** The link is returned once; only its hash is stored. */
+    /** Tautan hanya dikirim sekali; yang disimpan hanya hash-nya. */
     public function store(Request $request): JsonResponse
     {
         [$share, $token] = $this->invitations->invite($this->invitations->visitOf($request->user()->patient));
@@ -43,7 +43,7 @@ class CompanionController extends Controller
         return response()->json(['message' => 'Akses pendamping dicabut.']);
     }
 
-    /** The invitation before accepting it; 404 once it is used, revoked or expired. */
+    /** Detail undangan sebelum diterima; 404 jika sudah dipakai, dicabut, atau kedaluwarsa. */
     public function preview(Request $request, string $token): JsonResponse
     {
         $preview = $this->invitations->preview($token) ?? abort(404, 'Undangan tidak berlaku, sudah dipakai, atau telah berakhir.');

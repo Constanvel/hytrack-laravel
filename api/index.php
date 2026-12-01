@@ -1,8 +1,8 @@
 <?php
 
-// Vercel entry point. The function filesystem is read-only except /tmp, so every
-// file Laravel writes at runtime goes there. Vercel also has no deploy-time migration step,
-// so each new instance migrates the database itself (config/hytrack.php). Real env vars still win.
+// Titik masuk (entry point) di Vercel. Sistem file fungsinya hanya bisa ditulis di /tmp, jadi
+// semua file yang ditulis Laravel saat berjalan diarahkan ke sana. Vercel juga tidak punya langkah
+// migrasi saat deploy, jadi setiap instance baru memigrasi database sendiri (config/hytrack.php). Env var asli tetap diutamakan.
 $defaults = [
     'HYTRACK_AUTO_MIGRATE' => 'true',
     'APP_CONFIG_CACHE' => '/tmp/config.php',

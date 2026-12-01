@@ -7,10 +7,10 @@ use App\Services\WhatsApp;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
-/** The OTP goes out by WhatsApp through Wangsaf, at most SENDS_PER_HOUR codes per number. */
+/** Implementasi OtpChannel: kode OTP dikirim lewat WhatsApp (Wangsaf), maksimal SENDS_PER_HOUR kode per nomor. */
 class WhatsAppOtp implements OtpChannel
 {
-    /** So nobody can drain the Wangsaf quota by asking for codes over and over. */
+    /** Agar tidak ada yang bisa menghabiskan kuota Wangsaf dengan meminta kode berulang-ulang. */
     private const SENDS_PER_HOUR = 5;
 
     public function __construct(private readonly WhatsApp $whatsapp) {}

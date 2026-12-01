@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
-/** The patient's own visit. The queue is always resolved from the signed-in patient. */
+/** Kunjungan milik pasien sendiri. Antrean selalu dicari dari pasien yang sedang login. */
 class VisitController extends Controller
 {
     public function __construct(private readonly QueueService $queues) {}
@@ -26,7 +26,7 @@ class VisitController extends Controller
             'date' => ['required', 'date_format:Y-m-d'],
         ]);
 
-        // The patient always comes from the session, never from the request.
+        // Pasien selalu diambil dari sesi, tidak pernah dari data request.
         $queue = $this->queues->book(
             $request->user()->patient,
             Doctor::findOrFail($data['doctor_id']),
@@ -40,7 +40,7 @@ class VisitController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        // Outside demo mode a patient can only cancel before check-in.
+        // Di luar mode demo, pasien hanya bisa membatalkan sebelum check-in.
         $this->queues->cancel($this->activeVisit($request), force: config('hytrack.demo_controls'));
         Inertia::flash('status', 'Kunjungan dibatalkan.');
 
@@ -48,8 +48,8 @@ class VisitController extends Controller
     }
 
     /**
-     * Demo controls: lets the patient account play the staff's part so the whole
-     * journey can be shown with one login. Disabled unless HYTRACK_DEMO_CONTROLS is on.
+     * Kontrol demo: akun pasien bisa memerankan petugas agar seluruh perjalanan pasien bisa
+     * didemokan dengan satu login. Nonaktif kecuali HYTRACK_DEMO_CONTROLS dinyalakan.
      */
     public function simulate(Request $request): RedirectResponse
     {
@@ -77,7 +77,7 @@ class VisitController extends Controller
             ?? throw new QueueRuleException('Tidak ada kunjungan aktif.');
     }
 
-    /** The simulated patient is called out of turn, then examined at once. */
+    /** Pasien simulasi dipanggil tanpa menunggu giliran, lalu langsung diperiksa. */
     private function simulateExamination(Queue $queue): void
     {
         if ($queue->queue_status === QueueStatus::Waiting) {

@@ -27,7 +27,7 @@ return [
         'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
     ],
 
-    // WhatsApp OTP for self sign-up. Empty key: no message is sent (demo code or log only).
+    // OTP WhatsApp untuk pendaftaran mandiri. Key kosong: tidak ada pesan terkirim (hanya kode demo atau log).
     'wangsaf' => [
         'key' => env('WANGSAF_API_KEY'),
         'url' => env('WANGSAF_URL', 'https://api.wangsaf.com/v1'),

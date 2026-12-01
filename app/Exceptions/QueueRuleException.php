@@ -4,5 +4,5 @@ namespace App\Exceptions;
 
 use DomainException;
 
-/** A queue business rule was violated. The message is written for the end user. */
+/** Aturan bisnis antrean dilanggar. Pesannya ditulis untuk dibaca pengguna. */
 class QueueRuleException extends DomainException {}

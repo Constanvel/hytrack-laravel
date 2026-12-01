@@ -10,7 +10,7 @@ class HyaController extends Controller
 {
     public function __invoke(Request $request, HyaResponder $hya): JsonResponse
     {
-        // The last few messages give Gemini the context of a follow-up ("kalau itu?").
+        // Beberapa pesan terakhir memberi Gemini konteks untuk pertanyaan lanjutan ("kalau itu?").
         $data = $request->validate([
             'question' => ['required', 'string', 'max:500'],
             'history' => ['sometimes', 'array', 'max:6'],

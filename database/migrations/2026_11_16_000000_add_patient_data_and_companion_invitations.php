@@ -6,15 +6,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Patient data (Figma 27:61–27:179), companion invitations bound to an account and
- * API tokens for the Android app. Additive: existing rows keep working.
+ * Data pasien (Figma 27:61–27:179), undangan pendamping yang terikat ke akun, dan token API
+ * untuk aplikasi Android. Hanya menambah: data yang sudah ada tetap berfungsi.
  */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::table('patients', function (Blueprint $table) {
-            // Family members added by an account holder have no login of their own.
+            // Anggota keluarga yang ditambahkan pemilik akun tidak punya login sendiri.
             $table->unsignedInteger('user_id')->nullable()->change();
             $table->unsignedInteger('managed_by_patient_id')->nullable()->after('user_id');
             $table->string('medical_record_number', 20)->nullable()->unique();
@@ -34,12 +34,12 @@ return new class extends Migration
             $table->foreign('companion_user_id')->references('user_id')->on('users')->restrictOnDelete();
             $table->index(['companion_user_id', 'status']);
         });
-        // Links issued before invitations existed were never bound to an account.
+        // Tautan yang dibuat sebelum fitur undangan ada tidak pernah terikat ke akun.
         DB::table('companion_shares')->where('is_active', false)->update(['status' => 'revoked']);
         Schema::table('companion_shares', fn (Blueprint $table) => $table->dropColumn('is_active'));
 
         Schema::table('users', function (Blueprint $table) {
-            // SHA-256 of the bearer token used by the Android app (Laravel's token guard).
+            // SHA-256 dari bearer token yang dipakai aplikasi Android (token guard Laravel).
             $table->char('api_token_hash', 64)->nullable()->unique();
         });
     }

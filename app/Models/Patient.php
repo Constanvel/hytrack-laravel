@@ -32,13 +32,13 @@ class Patient extends Model
         return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
-    /** The account holder who added this family member. */
+    /** Pemilik akun yang menambahkan anggota keluarga ini. */
     public function manager(): BelongsTo
     {
         return $this->belongsTo(self::class, 'managed_by_patient_id', 'patient_id');
     }
 
-    /** Family members this account holder manages. */
+    /** Anggota keluarga yang dikelola pemilik akun ini. */
     public function dependents(): HasMany
     {
         return $this->hasMany(self::class, 'managed_by_patient_id', 'patient_id');
@@ -55,9 +55,9 @@ class Patient extends Model
     }
 
     /**
-     * The visit shown in the patient app: the active one, otherwise the visit
-     * that ended today so the patient still sees how it concluded. A booking that
-     * staff cancelled stays visible until its service date so the patient sees why.
+     * Kunjungan yang tampil di aplikasi pasien: kunjungan aktif, atau kunjungan yang selesai
+     * hari ini agar pasien tetap melihat hasil akhirnya. Booking yang dibatalkan petugas tetap
+     * tampil sampai tanggal layanannya agar pasien tahu alasannya.
      */
     public function currentVisit(): ?Queue
     {
@@ -80,7 +80,7 @@ class Patient extends Model
             ->first();
     }
 
-    /** "Siti A." — how a companion sees the patient, without the full name. */
+    /** "Siti A." — cara pendamping melihat nama pasien, tanpa nama lengkap. */
     public function shortName(): string
     {
         $parts = preg_split('/\s+/', trim($this->full_name));
@@ -88,7 +88,7 @@ class Patient extends Model
         return count($parts) > 1 ? $parts[0].' '.mb_substr(end($parts), 0, 1).'.' : $parts[0];
     }
 
-    /** Digits with the 62 country code, so "0812-3456-7890" and "+62 812 3456 7890" match. */
+    /** Angka saja dengan kode negara 62, sehingga "0812-3456-7890" dan "+62 812 3456 7890" dianggap sama. */
     public static function normalizePhone(string $phone): string
     {
         $digits = preg_replace('/\D/', '', $phone);
@@ -96,7 +96,7 @@ class Patient extends Model
         return str_starts_with($digits, '0') ? '62'.substr($digits, 1) : $digits;
     }
 
-    /** "6281234567890" → "+62 812-3456-7890", the format the rest of the data uses. */
+    /** "6281234567890" → "+62 812-3456-7890", format yang dipakai di data lainnya. */
     public static function formatPhone(string $digits): string
     {
         $local = substr($digits, 2);
@@ -104,15 +104,15 @@ class Patient extends Model
         return '+62 '.substr($local, 0, 3).'-'.substr($local, 3, 4).'-'.substr($local, 7);
     }
 
-    /** Matches a normalized number against phone_number whatever its separators. */
+    /** Mencocokkan nomor yang sudah dinormalkan dengan phone_number, apa pun pemisahnya. */
     public function scopeWherePhone(Builder $query, string $digits): void
     {
         $column = "replace(replace(replace(replace(replace(replace(phone_number, ' ', ''), '-', ''), '+', ''), '.', ''), '(', ''), ')', '')";
-        // ponytail: a full-table expression scan, fine for one hospital; add a normalized indexed column if patients grow large.
+        // ponytail: memindai ekspresi di seluruh tabel, cukup untuk satu rumah sakit; tambahkan kolom ternormalisasi yang diindeks bila jumlah pasien sangat besar.
         $query->whereRaw("$column = ?", [$digits]);
     }
 
-    /** Last four digits only, e.g. "•••• 0842". */
+    /** Hanya empat digit terakhir, mis. "•••• 0842". */
     public function maskedPhone(): ?string
     {
         $digits = preg_replace('/\D/', '', (string) $this->phone_number);
@@ -120,7 +120,7 @@ class Patient extends Model
         return strlen($digits) >= 4 ? '•••• '.substr($digits, -4) : null;
     }
 
-    /** Data pasien card and form values (Figma 27:61 / 27:179). */
+    /** Nilai kartu dan formulir Data pasien (Figma 27:61 / 27:179). */
     public function record(): array
     {
         $digits = preg_replace('/\D/', '', (string) $this->medical_record_number);
@@ -141,7 +141,7 @@ class Patient extends Model
         ];
     }
 
-    /** "+62 812-3456-7890" → "0812 3456 7890", how the Figma shows numbers. */
+    /** "+62 812-3456-7890" → "0812 3456 7890", cara Figma menampilkan nomor. */
     public static function localPhone(string $phone): string
     {
         $local = '0'.substr(self::normalizePhone($phone), 2);

@@ -15,8 +15,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Whoever asks for an OtpChannel gets WhatsApp once WANGSAF_API_KEY is set, the log
-        // fallback otherwise. Decided on each resolve, so a changed config applies at once.
+        // POLYMORPHISM (banyak bentuk): siapa pun yang meminta OtpChannel mendapat WhatsAppOtp bila
+        // WANGSAF_API_KEY diisi, dan LoggedOtp bila tidak. Diputuskan setiap kali dibuat, jadi config baru langsung berlaku.
         $this->app->bind(OtpChannel::class, fn ($app) => $app->make(WhatsApp::class)->enabled()
             ? $app->make(WhatsAppOtp::class)
             : new LoggedOtp);
@@ -24,9 +24,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Vercel has no deploy hook for migrations: the first request of each new instance runs
-        // them. ponytail: concurrent cold starts may both migrate; Postgres wraps each migration
-        // in a transaction, so the loser's request fails once and the next one sees it done.
+        // Vercel tidak punya hook deploy untuk migrasi: request pertama di setiap instance baru yang
+        // menjalankannya. ponytail: dua instance yang menyala bersamaan bisa sama-sama migrasi; Postgres
+        // membungkus tiap migrasi dalam transaksi, jadi request yang kalah gagal sekali dan request berikutnya melihatnya sudah selesai.
         if (config('hytrack.auto_migrate') && ! $this->app->runningInConsole()) {
             $this->app->booted(function () {
                 $done = sys_get_temp_dir().'/hytrack-upgraded';
@@ -37,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
             });
         }
 
-        // Render HTTP errors with the HyTrack error screen instead of Laravel's default pages.
+        // Error HTTP ditampilkan dengan layar error HyTrack, bukan halaman bawaan Laravel.
         Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
             $status = $response->statusCode();
 

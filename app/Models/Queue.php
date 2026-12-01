@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * One ticket / visit. service_date stays a plain Y-m-d string so that SQLite and
- * MySQL compare it identically.
+ * Satu tiket / kunjungan pasien. service_date sengaja disimpan sebagai teks Y-m-d biasa agar
+ * SQLite dan MySQL membandingkannya dengan cara yang sama.
  */
 class Queue extends Model
 {
@@ -52,7 +52,7 @@ class Queue extends Model
 
     public function polyclinic(): BelongsTo
     {
-        // Archived polyclinics included: old tickets and reports still show where the visit was.
+        // Termasuk poliklinik yang diarsipkan: tiket lama dan laporan tetap menunjukkan tempat kunjungan.
         return $this->belongsTo(Polyclinic::class, 'polyclinic_id', 'polyclinic_id')->withTrashed();
     }
 
@@ -76,7 +76,7 @@ class Queue extends Model
         return $this->hasMany(SupportRequest::class, 'queue_id', 'queue_id');
     }
 
-    /** The referral in progress or the latest one. */
+    /** Rujukan penunjang yang sedang berjalan, atau yang terakhir. */
     public function supportRequest(): HasOne
     {
         return $this->hasOne(SupportRequest::class, 'queue_id', 'queue_id')->latestOfMany('support_request_id');
@@ -118,8 +118,8 @@ class Queue extends Model
     }
 
     /**
-     * Active and not in the past. A ticket left "booked" on an earlier date is history,
-     * not a visit that still blocks the patient from booking again.
+     * Aktif dan tanggalnya belum lewat. Tiket yang tertinggal "booked" di tanggal lama adalah
+     * riwayat, bukan kunjungan yang masih menghalangi pasien untuk booking lagi.
      */
     public function scopeOngoing(Builder $query): void
     {
@@ -127,7 +127,7 @@ class Queue extends Model
             ->where('service_date', '>=', HospitalTime::today());
     }
 
-    /** The check-in deadline passed without an arrival, so staff may record "Tidak hadir". */
+    /** Batas check-in lewat tanpa kedatangan, jadi petugas boleh mencatat "Tidak hadir". */
     public function checkInClosed(): bool
     {
         return $this->queue_status === QueueStatus::Booked
@@ -141,13 +141,13 @@ class Queue extends Model
     }
 
     /*
-     * The visit's own state (status, check-in, calls, no-show, cancellation) changes only
-     * through the methods below, so the rules live next to the data they protect. They
-     * change the attributes without saving; QueueService saves inside its transaction,
-     * together with the journey stages and notifications.
+     * ENCAPSULATION (pembungkusan data): status kunjungan (status, check-in, panggilan, tidak
+     * hadir, pembatalan) hanya boleh diubah lewat method di bawah ini, sehingga aturannya
+     * tinggal di sebelah data yang dijaganya. Method ini mengubah atribut tanpa menyimpan;
+     * QueueService yang menyimpan di dalam transaksi, bersama tahap perjalanan dan notifikasi.
      */
 
-    /** A visit moves forward one stage at a time (QueueStatus::canBecome). */
+    /** Kunjungan maju satu tahap setiap kali (aturannya di QueueStatus::canBecome). */
     public function assertCanMoveTo(QueueStatus $to): void
     {
         if (! $this->queue_status->canBecome($to)) {
@@ -162,9 +162,9 @@ class Queue extends Model
     }
 
     /**
-     * Arrival confirmed, on the service date only. The official record names the staff
-     * member and how the ticket was identified ($method: qr | code); the demo simulation
-     * passes no staff, so its check-in stays recognisable as unofficial.
+     * Mencatat kedatangan pasien, hanya pada tanggal layanan. Catatan resmi menyebut petugas
+     * dan cara tiket dikenali ($method: qr | code); simulasi demo tidak mengirim petugas,
+     * sehingga check-in demo tetap bisa dikenali sebagai tidak resmi.
      */
     public function recordCheckIn(?Staff $by, ?string $method = null): void
     {
@@ -172,7 +172,7 @@ class Queue extends Model
             throw new QueueRuleException('Check-in hanya dapat dilakukan pada tanggal layanan.');
         }
 
-        // Server time, never a time sent by the browser.
+        // Jam server, tidak pernah jam yang dikirim browser (agar tidak bisa dipalsukan).
         $this->checkin_at = now();
         $this->checkin_by_staff_id = $by?->staff_id;
         $this->checkin_method = $by ? ($method ?? 'code') : 'demo';
@@ -183,7 +183,7 @@ class Queue extends Model
         $this->called_count = 1;
     }
 
-    /** Saves at once: a repeat call changes nothing else. */
+    /** Langsung menyimpan: panggilan ulang tidak mengubah data lain. */
     public function recordRecall(): void
     {
         if ($this->queue_status !== QueueStatus::Serving) {
@@ -194,12 +194,12 @@ class Queue extends Model
     }
 
     /**
-     * "Tidak hadir" is recorded in two situations only:
-     * - not checked in (Booked) and the check-in deadline has passed;
-     * - checked in and called (Serving), but absent after at least one repeat call.
-     * Before the deadline a booked patient is simply "Belum check-in".
+     * "Tidak hadir" hanya dicatat pada dua keadaan:
+     * - belum check-in (Booked) dan batas check-in sudah lewat;
+     * - sudah check-in dan dipanggil (Serving), tetapi tidak datang setelah minimal satu panggilan ulang.
+     * Sebelum batas waktu, pasien yang sudah booking cukup berstatus "Belum check-in".
      *
-     * @return JourneyStage the stage the patient missed
+     * @return JourneyStage tahap yang dilewatkan pasien
      */
     public function recordNoShow(?Staff $by): JourneyStage
     {
@@ -223,9 +223,9 @@ class Queue extends Model
     }
 
     /**
-     * Cancellation keeps the row with when, by whom and why. Patients may cancel before
-     * check-in; staff ($by) may also cancel a checked-in patient who has not been called
-     * yet. $force is for the demo reset only.
+     * Pembatalan tidak menghapus baris data; yang dicatat adalah kapan, oleh siapa, dan alasannya.
+     * Pasien boleh membatalkan sebelum check-in; petugas ($by) juga boleh membatalkan pasien yang
+     * sudah check-in tetapi belum dipanggil. $force hanya untuk reset demo.
      */
     public function recordCancellation(?Staff $by = null, ?string $reason = null, bool $force = false): void
     {
@@ -257,7 +257,7 @@ class Queue extends Model
         return $this->journeys->firstWhere('stage_order', $stage->value);
     }
 
-    /** Manual check-in number shown under the QR, e.g. "HT-000027". */
+    /** Nomor check-in manual yang tampil di bawah QR, mis. "HT-000027". */
     public function checkInCode(): string
     {
         return sprintf('HT-%06d', $this->queue_id);

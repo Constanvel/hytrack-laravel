@@ -3,18 +3,18 @@
 namespace App\Services\Otp;
 
 /**
- * How a sign-up OTP reaches the patient. SignupVerification only talks to this contract;
- * AppServiceProvider picks the implementation: WhatsAppOtp once WANGSAF_API_KEY is set,
- * LoggedOtp (no gateway yet) otherwise.
+ * POLYMORPHISM (banyak bentuk) lewat interface: kontrak cara kode OTP pendaftaran sampai ke
+ * pasien. SignupVerification hanya mengenal kontrak ini; AppServiceProvider memilih
+ * implementasinya: WhatsAppOtp bila WANGSAF_API_KEY diisi, LoggedOtp (belum ada gateway) bila tidak.
  */
 interface OtpChannel
 {
-    /** Shown on the OTP screen: "WhatsApp" or "SMS". */
+    /** Nama kanal yang tampil di layar OTP: "WhatsApp" atau "SMS". */
     public function name(): string;
 
-    /** Where the patient should look for the code, as in "Periksa kembali {inbox} Anda". */
+    /** Tempat pasien mencari kodenya, seperti pada kalimat "Periksa kembali {inbox} Anda". */
     public function inbox(): string;
 
-    /** Delivers the code, or throws a ValidationException on $field ("phone" or "code"). */
+    /** Mengirim kode, atau melempar ValidationException pada $field ("phone" atau "code"). */
     public function deliver(string $phone, string $code, string $field): void;
 }

@@ -43,7 +43,7 @@ return [
             'provider' => 'users',
         ],
 
-        // Android app: "Authorization: Bearer <token>", stored as users.api_token_hash.
+        // Aplikasi Android: "Authorization: Bearer <token>", disimpan sebagai users.api_token_hash.
         'api' => [
             'driver' => 'token',
             'provider' => 'users',

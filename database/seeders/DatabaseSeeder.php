@@ -27,9 +27,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Demonstration data only: sample clinics, three demo accounts and invented visits so
- * the dashboards have something to show. None of it comes from a hospital system.
- * Visits are created relative to "today", so re-seed on the day of a demo.
+ * Hanya data demonstrasi: contoh poliklinik, tiga akun demo, dan kunjungan karangan agar dasbor
+ * punya isi. Tidak ada yang berasal dari sistem rumah sakit. Kunjungan dibuat relatif terhadap
+ * "hari ini", jadi jalankan seeding ulang pada hari demo.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -37,14 +37,14 @@ class DatabaseSeeder extends Seeder
 
     private Staff $clerk;
 
-    /** dr. Rina's own account: the doctor who examines, refers and confirms in the demo. */
+    /** Akun dr. Rina sendiri: dokter yang memeriksa, merujuk, dan mengonfirmasi di demo. */
     private Staff $doctor;
 
     private Staff $laboratory;
 
     private Staff $pharmacist;
 
-    /** Sample prescriptions, rotated over the demo visits. */
+    /** Contoh resep, dipakai bergiliran untuk kunjungan demo. */
     private const MEDICINES = [
         ['Amlodipin', 'Tablet 5 mg', '30 tablet', '1 × 1 tablet', 'Pagi hari'],
         ['Metformin', 'Tablet 500 mg', '60 tablet', '2 × 1 tablet', 'Sesudah makan'],
@@ -56,7 +56,7 @@ class DatabaseSeeder extends Seeder
     /** @var Collection<int, Patient> */
     private Collection $patients;
 
-    /** Next unused patient for today's sessions; the first 28 belong to dr. Rina's morning. */
+    /** Pasien berikutnya yang belum dipakai untuk sesi hari ini; 28 pertama milik sesi pagi dr. Rina. */
     private int $cursor = 28;
 
     public function run(): void
@@ -101,7 +101,7 @@ class DatabaseSeeder extends Seeder
             'city' => 'Bandung',
             'postal_code' => '40132',
         ]);
-        // A second patient account to accept Siti's companion invitation in the demo.
+        // Akun pasien kedua untuk menerima undangan pendamping dari Siti saat demo.
         Patient::create([
             'user_id' => $account('ahmad', UserRole::Patient)->user_id,
             'full_name' => 'Ahmad Fauzi',
@@ -123,7 +123,7 @@ class DatabaseSeeder extends Seeder
             'work_unit' => 'Manajemen operasional',
         ]);
 
-        // Other patients exist only to populate the queues; nobody can sign in as them.
+        // Pasien lain hanya untuk mengisi antrean; tidak ada yang bisa login sebagai mereka.
         $locked = Hash::make(Str::random(40));
         $names = ['Hendra Wijaya', 'Agus Setiawan', 'Rudi Hartono', 'Ratna Sari', 'Eko Prasetyo', 'Dewi Lestari'];
         fake()->seed(842);
@@ -153,7 +153,7 @@ class DatabaseSeeder extends Seeder
         $internal = $clinic('Penyakit Dalam', 'Ruang A-204 · Gedung A, lantai 2');
         $heart = $clinic('Jantung', 'Ruang A-210 · Gedung A, lantai 2');
         $children = $clinic('Anak', 'Ruang B-105 · Gedung B, lantai 1');
-        $clinic('Saraf', null); // no doctor yet: shows the "schedule not available" state
+        $clinic('Saraf', null); // belum ada dokter: menampilkan keadaan "jadwal belum tersedia"
 
         return [
             $doctor($internal, 'dr. Rina Kusuma, Sp.PD', '09:00:00', '12:00:00'),
@@ -164,8 +164,8 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * The scene of the original design: A-023 with the doctor, three patients waiting,
-     * so the next ticket issued is A-027 with three patients ahead.
+     * Suasana desain aslinya: A-023 sedang di dokter, tiga pasien menunggu, sehingga tiket
+     * berikutnya yang terbit adalah A-027 dengan tiga pasien di depannya.
      */
     private function liveMorning(Doctor $rina, string $today): void
     {
@@ -192,7 +192,7 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    /** A simpler session: some patients already examined, one with the doctor, the rest in line. */
+    /** Sesi yang lebih sederhana: sebagian pasien sudah diperiksa, satu di dokter, sisanya mengantre. */
     private function today(Doctor $doctor, string $today, int $booked = 0, int $examined = 0, bool $serving = false, int $waiting = 0): void
     {
         $now = CarbonImmutable::now();
@@ -215,9 +215,9 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * A finished service day, with waits that peak mid-morning.
+     * Hari layanan yang sudah selesai, dengan waktu tunggu yang memuncak di tengah pagi.
      *
-     * @param  list<array{Doctor, int, int}>  $sessions  doctor, number of visits, minutes added to every wait
+     * @param  list<array{Doctor, int, int}>  $sessions  dokter, jumlah kunjungan, menit tambahan untuk setiap waktu tunggu
      */
     private function history(string $date, array $sessions): void
     {
@@ -231,7 +231,7 @@ class DatabaseSeeder extends Seeder
             foreach (range(1, $visits) as $sequence) {
                 $checkIn = $opens->addMinutes(($sequence - 1) * 8);
                 $hour = (int) HospitalTime::local($checkIn)->format('G');
-                // Nobody is called before the doctor's practice starts.
+                // Tidak ada yang dipanggil sebelum praktik dokter dimulai.
                 $called = $checkIn->addMinutes(max(5, ($waitByHour[$hour] ?? 20) + $extraWait + $sequence % 5 - 2))->max($starts);
 
                 $this->visit($this->patients[$offset++], $doctor, $date, $sequence,
@@ -240,7 +240,7 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    /** One invented visit with stage timestamps consistent with its status. */
+    /** Satu kunjungan karangan dengan timestamp tahap yang sesuai statusnya. */
     private function visit(Patient $patient, Doctor $doctor, string $date, int $sequence, QueueStatus $status, ?CarbonImmutable $checkIn = null, ?CarbonImmutable $called = null, ?PrescriptionStatus $medicine = null): void
     {
         $deadline = HospitalTime::at($date, $doctor->schedule_start)->subMinutes(config('hytrack.check_in_lead_minutes'));
@@ -249,7 +249,7 @@ class DatabaseSeeder extends Seeder
         $pastDoctor = in_array($status, [QueueStatus::Laboratory, QueueStatus::Pharmacy, QueueStatus::Completed], true);
         $pastLab = in_array($status, [QueueStatus::Pharmacy, QueueStatus::Completed], true);
         $done = $status === QueueStatus::Completed;
-        // Only dr. Rina (who has an account) refers patients; the rest skip support services.
+        // Hanya dr. Rina (yang punya akun) yang merujuk pasien; sisanya melewati layanan penunjang.
         $referred = $doctor->doctor_id === $this->doctor->doctor_id
             && ($status === QueueStatus::Laboratory || ($pastLab && $sequence % 4 === 0));
         $handoff = $referred ? $labDone : $examined;
@@ -295,7 +295,7 @@ class DatabaseSeeder extends Seeder
             $this->examination($queue, $doctor, $sequence, $pastLab ? $handoff : null);
         }
         if ($referred) {
-            // Today's referrals: one waiting, one being processed (no result yet).
+            // Rujukan hari ini: satu menunggu, satu sedang diproses (belum ada hasil).
             $started = $pastLab || $sequence % 2 === 0;
             SupportRequest::create([
                 'queue_id' => $queue->queue_id,
@@ -327,7 +327,7 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    /** The doctor's examination; confirmed (with a prescription) once the visit reached pharmacy. */
+    /** Pemeriksaan dokter; dikonfirmasi (dengan resep) setelah kunjungan sampai di farmasi. */
     private function examination(Queue $queue, Doctor $doctor, int $sequence, ?CarbonImmutable $confirmed): void
     {
         $exam = Examination::create([

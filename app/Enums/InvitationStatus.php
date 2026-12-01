@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** companion_shares.status. Expired is also derived when the visit or the day ends. */
+/** Isi kolom companion_shares.status. Expired juga dianggap berlaku saat kunjungan atau harinya berakhir. */
 enum InvitationStatus: string
 {
     case Pending = 'pending';

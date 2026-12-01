@@ -31,14 +31,14 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Live Control Dashboard: staff run today's queue, service flow and pharmacy, and manage
- * bookings (create for walk-ins, list and filter, update the stage, cancel with a reason).
- * Every route is behind auth + role:staff (routes/web.php); every change goes through
- * QueueService, which records the staff member and the server time.
+ * Dasbor kontrol langsung: petugas menjalankan antrean hari ini, alur pelayanan, dan farmasi,
+ * serta mengelola booking (membuat untuk pasien datang langsung, melihat dan memfilter, mengubah
+ * tahap, membatalkan dengan alasan). Semua route dilindungi auth + role:staff (routes/web.php);
+ * semua perubahan lewat QueueService, yang mencatat petugas dan jam server.
  */
 class StaffController extends Controller
 {
-    /** Bookings listed at once; filters narrow it down. */
+    /** Jumlah booking yang ditampilkan sekaligus; filter mempersempitnya. */
     private const BOOKING_LIMIT = 200;
 
     public function __construct(private readonly QueueService $queues) {}
@@ -48,11 +48,11 @@ class StaffController extends Controller
         $today = HospitalTime::today();
         $me = $this->staff($request);
         $board = new ClinicalBoard($me, $today);
-        // An archived polyclinic stays on the live dashboard while it still has ongoing queues.
+        // Poliklinik yang diarsipkan tetap tampil di dasbor selama masih punya antrean berjalan.
         $clinics = Polyclinic::withTrashed()
             ->where(fn ($query) => $query->whereNull('archived_at')->orWhereHas('queues', fn ($queues) => $queues->ongoing()))
             ->with('doctors')->orderBy('polyclinic_id')->get();
-        // A doctor's account opens on that doctor's own line.
+        // Akun dokter langsung membuka antrean dokter itu sendiri.
         $own = $me->doctor_id && ! $request->filled('poli') ? $me->doctor : null;
         $clinic = $clinics->firstWhere('polyclinic_id', $own?->polyclinic_id ?? $request->integer('poli')) ?? $clinics->first();
         $doctor = $clinic?->doctors->firstWhere('doctor_id', $own?->doctor_id ?? $request->integer('dokter')) ?? $clinic?->doctors->first();
@@ -108,7 +108,7 @@ class StaffController extends Controller
             ...$this->pharmacy($today, $board),
             'history' => $this->history($today),
             'checkInDesk' => config('hytrack.rooms.check_in'),
-            // Master data (CRUD "Data poliklinik"), with how much still depends on each one.
+            // Data master (CRUD "Data poliklinik"), beserta jumlah data yang masih bergantung padanya.
             'clinicAdmin' => Polyclinic::withCount(['doctors', 'queues'])->orderBy('polyclinic_name')->get()
                 ->map(fn (Polyclinic $item) => [
                     'id' => $item->polyclinic_id,
@@ -124,17 +124,17 @@ class StaffController extends Controller
     }
 
     /**
-     * Scan QR kedatangan (Figma 27:360), step 1: identify the ticket without changing it,
-     * so staff can match the patient before confirming. A ticket that already checked in
-     * is shown as such, with the original time.
+     * Scan QR kedatangan (Figma 27:360), langkah 1: mengenali tiket tanpa mengubahnya,
+     * agar petugas bisa mencocokkan pasien sebelum konfirmasi. Tiket yang sudah check-in
+     * ditampilkan apa adanya, lengkap dengan jam check-in aslinya.
      */
     public function scan(Request $request): RedirectResponse|JsonResponse
     {
         $queue = CheckInTicket::identify($this->code($request))->load(['patient', 'doctor', 'polyclinic', 'checkedInBy']);
         $summary = CheckInTicket::summary($queue);
 
-        // The scanner asks for JSON: the answer comes back with the request itself, so a
-        // background refresh cannot take it (rule errors are JSON 422, see bootstrap/app.php).
+        // Pemindai meminta JSON: jawabannya kembali bersama request itu sendiri, jadi refresh
+        // di latar belakang tidak bisa mengambilnya (error aturan berupa JSON 422, lihat bootstrap/app.php).
         if ($request->expectsJson()) {
             return response()->json(['ticket' => $summary]);
         }
@@ -143,7 +143,7 @@ class StaffController extends Controller
         return back();
     }
 
-    /** Step 2, or the manual number: record the arrival. A ticket is never checked in twice. */
+    /** Langkah 2, atau nomor manual: catat kedatangan. Satu tiket tidak pernah check-in dua kali. */
     public function checkIn(Request $request): RedirectResponse|JsonResponse
     {
         $code = $this->code($request);
@@ -169,7 +169,7 @@ class StaffController extends Controller
         return $this->done("{$called->queue_number} dipanggil.");
     }
 
-    /** Call one checked-in patient from the booking detail. */
+    /** Memanggil satu pasien yang sudah check-in dari detail booking. */
     public function call(Request $request, Queue $queue): RedirectResponse|JsonResponse
     {
         $called = $this->queues->callWaiting($queue, $this->staff($request));
@@ -193,8 +193,8 @@ class StaffController extends Controller
     }
 
     /**
-     * Pharmacy steps (Figma 47:2 frames 34–37). Only pharmacy staff act, and only once every
-     * item of the current checklist is ticked.
+     * Langkah farmasi (Figma 47:2 frame 34–37). Hanya petugas farmasi yang boleh, dan hanya
+     * setelah semua butir checklist tahap ini dicentang.
      */
     public function advancePharmacy(Request $request, PharmacyOrder $order): RedirectResponse|JsonResponse
     {
@@ -209,7 +209,7 @@ class StaffController extends Controller
         return $this->done("{$order->pickupNumber()}: ".mb_strtolower($order->prescription_status->staffLabel()).'.');
     }
 
-    /** "Simpan proses": keep the ticked checklist items. */
+    /** "Simpan proses": menyimpan butir checklist yang sudah dicentang. */
     public function savePharmacyChecks(Request $request, PharmacyOrder $order): RedirectResponse|JsonResponse
     {
         $order = $this->queues->savePharmacyChecks($order, $this->staff($request, Staff::PHARMACY),
@@ -245,7 +245,7 @@ class StaffController extends Controller
         ])['checks'] ?? []);
     }
 
-    /** Delete in the CRUD sense: the booking is cancelled, never removed, with a reason. */
+    /** Delete dalam arti CRUD: booking dibatalkan dengan alasan, tidak pernah dihapus dari database. */
     public function cancel(Request $request, Queue $queue): RedirectResponse|JsonResponse
     {
         $reason = $request->validate(
@@ -262,7 +262,7 @@ class StaffController extends Controller
         return $this->done("Booking {$queue->queue_number} dibatalkan. Kuota dokter dibuka kembali.");
     }
 
-    /** Create: a registered patient who came to the desk, booked under the patient app's rules. */
+    /** Create: pasien terdaftar yang datang ke meja, dibuatkan booking dengan aturan yang sama seperti aplikasi pasien. */
     public function book(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
@@ -292,7 +292,7 @@ class StaffController extends Controller
             .HospitalTime::dateLabel($queue->service_date).'.');
     }
 
-    /** Booking form, step 1: find the registered patient by phone number (JSON). */
+    /** Formulir booking langkah 1: cari pasien terdaftar dari nomor ponsel (JSON). */
     public function findPatient(Request $request): JsonResponse
     {
         $phone = $request->validate(['telepon' => ['required', 'string', 'max:30']])['telepon'];
@@ -314,7 +314,7 @@ class StaffController extends Controller
         ]);
     }
 
-    /** Booking form, step 2: doctors and remaining quota for a date (JSON). */
+    /** Formulir booking langkah 2: dokter dan sisa kuota untuk satu tanggal (JSON). */
     public function schedule(Request $request): JsonResponse
     {
         $date = $request->validate(['tanggal' => ['required', 'date_format:Y-m-d']])['tanggal'];
@@ -337,7 +337,7 @@ class StaffController extends Controller
         ]);
     }
 
-    /** Patients with their own login only; family members without an account cannot sign in. */
+    /** Hanya pasien yang punya login sendiri; anggota keluarga tanpa akun tidak bisa masuk. */
     private function registeredPatient(string $phone): ?Patient
     {
         $digits = Patient::normalizePhone($phone);
@@ -347,8 +347,8 @@ class StaffController extends Controller
     }
 
     /**
-     * Read: bookings for any service date, filtered by date, polyclinic, status and a
-     * search on the queue number, check-in number or patient name.
+     * Read: booking untuk tanggal layanan mana pun, difilter berdasarkan tanggal, poliklinik,
+     * status, dan pencarian nomor antrean, nomor check-in, atau nama pasien.
      *
      * @return array<string, mixed>
      */
@@ -393,7 +393,7 @@ class StaffController extends Controller
                 'value' => $item->value,
                 'label' => $item->label(),
             ]),
-            // The newest bookings for any date, so a booking made in the app is noticed at once.
+            // Booking terbaru dari tanggal mana pun, agar booking dari aplikasi langsung terlihat.
             'recentBookings' => Queue::with(['patient', 'polyclinic'])->latest('queue_id')->limit(5)->get()
                 ->map(fn (Queue $queue) => [
                     'id' => $queue->queue_id,
@@ -467,9 +467,9 @@ class StaffController extends Controller
     }
 
     /**
-     * Alur pelayanan (Figma 47:2 frame 21): every visit still open today, by the stage it is
-     * in. A visit waiting for its doctor again (support result back, prescription returned)
-     * sits with the doctor.
+     * Alur pelayanan (Figma 47:2 frame 21): semua kunjungan hari ini yang belum selesai, dikelompokkan
+     * menurut tahapnya. Kunjungan yang kembali menunggu dokter (hasil penunjang sudah ada, resep
+     * dikembalikan) masuk ke kelompok dokter.
      *
      * @return array<string, mixed>
      */
@@ -522,8 +522,8 @@ class StaffController extends Controller
     }
 
     /**
-     * Farmasi (Figma 47:2 frames 22, 34–37): today's prescriptions with the doctor's items for
-     * pharmacy staff, plus today's totals. Handed-over ones stay so the last screen can show them.
+     * Farmasi (Figma 47:2 frame 22, 34–37): resep hari ini beserta obat dari dokter untuk petugas
+     * farmasi, ditambah total hari ini. Resep yang sudah diserahkan tetap ada agar layar terakhir bisa menampilkannya.
      *
      * @return array<string, mixed>
      */
@@ -546,10 +546,10 @@ class StaffController extends Controller
                     'record' => $order->queue->patient->medical_record_number
                         ? '•••• '.substr(preg_replace('/\D/', '', $order->queue->patient->medical_record_number), -4) : null,
                     'receivedAt' => HospitalTime::clock($order->received_at),
-                    // "checking" rows from before Figma 47:2 are simply being processed.
+                    // Data "checking" dari sebelum Figma 47:2 dianggap sedang diproses.
                     'status' => $order->prescription_status === PrescriptionStatus::Checking ? 'preparing' : $order->prescription_status->value,
                     'statusLabel' => $order->prescription_status->staffLabel(),
-                    // A received order was last touched by the doctor who sent it, not by pharmacy.
+                    // Pesanan yang baru diterima terakhir diubah oleh dokter pengirimnya, bukan oleh farmasi.
                     'handledBy' => $order->prescription_status === PrescriptionStatus::Received ? null : $order->updatedBy?->full_name,
                     ...$board->prescription($order),
                 ])->values(),
@@ -561,9 +561,9 @@ class StaffController extends Controller
     }
 
     /**
-     * Riwayat aktivitas (Figma 43:2 frame 23): today's staff actions, newest first.
-     * patient_journeys keeps the last update of each stage, so this is a working log,
-     * not a complete audit trail.
+     * Riwayat aktivitas (Figma 43:2 frame 23): aksi petugas hari ini, terbaru di atas.
+     * patient_journeys hanya menyimpan perubahan terakhir tiap tahap, jadi ini catatan kerja,
+     * bukan jejak audit yang lengkap.
      *
      * @return Collection<int, array<string, string|null>>
      */

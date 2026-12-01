@@ -5,8 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * "Hapus" on a polyclinic archives it: it leaves the lists and booking, while its doctors
- * and every queue keep pointing at it, so visit history and reports stay intact.
+ * "Hapus" poliklinik berarti mengarsipkannya: poli hilang dari daftar dan pemesanan, sementara
+ * dokternya dan semua antrean tetap menunjuk ke sana, sehingga riwayat kunjungan dan laporan tetap utuh.
  */
 return new class extends Migration
 {

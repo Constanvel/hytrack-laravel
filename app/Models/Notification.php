@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** In-app notification for the patient who owns the queue. */
+/** Notifikasi di dalam aplikasi untuk pasien pemilik antrean. */
 class Notification extends Model
 {
     protected $primaryKey = 'notification_id';

@@ -19,14 +19,14 @@ class AuthController extends Controller
     public function create(): Response
     {
         return Inertia::render('Login', [
-            // Shown only in demo mode, where the seeded accounts are meant to be shared.
+            // Hanya tampil di mode demo, karena akun hasil seeder memang untuk dipakai bersama.
             'demoAccounts' => config('hytrack.demo_controls')
                 ? 'Akun demo — pasien: 0812-5550-0842 · pendamping: 0812-5550-0843 · kata sandi: '.config('hytrack.demo_password')
                 : null,
         ]);
     }
 
-    /** Patient sign-in. Staff and manager accounts use /masuk/internal only. */
+    /** Login pasien. Akun petugas dan manajer hanya lewat /masuk/internal. */
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -36,11 +36,11 @@ class AuthController extends Controller
             'username.required' => 'Nomor ponsel wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
-        // "Masuk sebagai" on the sign-in screen: where a patient account lands, not a separate role.
+        // "Masuk sebagai" di layar login: menentukan tujuan akun pasien, bukan role terpisah.
         $as = $request->validate(['as' => ['nullable', 'in:patient,companion']])['as'] ?? 'patient';
         $credentials['username'] = $this->accountName($credentials['username']);
 
-        // Deactivated accounts keep their history but can no longer sign in.
+        // Akun yang dinonaktifkan tetap menyimpan riwayatnya, tetapi tidak bisa login lagi.
         if (! Auth::attempt([...$credentials, 'is_active' => true])) {
             throw ValidationException::withMessages(['username' => 'Nomor ponsel atau kata sandi salah.']);
         }
@@ -52,7 +52,7 @@ class AuthController extends Controller
         return $this->signedIn($request, $as === 'companion');
     }
 
-    /** Figma 47:2 "Login · Petugas dan Manajemen": internal accounts choose their role first. */
+    /** Figma 47:2 "Login · Petugas dan Manajemen": akun internal memilih role-nya lebih dulu. */
     public function createInternal(): Response
     {
         return Inertia::render('InternalLogin', [
@@ -77,7 +77,7 @@ class AuthController extends Controller
         if (! Auth::attempt(['username' => $data['username'], 'password' => $data['password'], 'is_active' => true])) {
             throw ValidationException::withMessages(['username' => 'ID pengguna atau kata sandi salah.']);
         }
-        // The chosen role must be the account's own; a patient account never enters here.
+        // Role yang dipilih harus role akun itu sendiri; akun pasien tidak pernah masuk lewat sini.
         if ($request->user()->role->value !== $data['as']) {
             $role = $request->user()->role;
             Auth::logout();
@@ -96,7 +96,7 @@ class AuthController extends Controller
         return Inertia::render('Register');
     }
 
-    /** Step 1/3: check the form, then send the code. The account is created after step 2. */
+    /** Langkah 1/3: periksa formulir, lalu kirim kode. Akun baru dibuat setelah langkah 2. */
     public function storeAccount(Request $request, SignupVerification $signup): RedirectResponse
     {
         $request->session()->put('signup', $signup->start($signup->validated($request)));
@@ -125,7 +125,7 @@ class AuthController extends Controller
         $request->session()->forget('signup');
 
         Auth::login($user);
-        // Where the app would have gone (e.g. back to an invitation link), behind the success screen.
+        // Halaman yang tadinya dituju (mis. kembali ke tautan undangan), dibuka setelah layar sukses.
         $request->session()->put('signup_next', $this->signedIn($request)->getTargetUrl());
 
         return redirect('/daftar/selesai');
@@ -159,7 +159,7 @@ class AuthController extends Controller
         return redirect($internal ? '/masuk/internal' : '/masuk');
     }
 
-    /** Patients sign in with their phone number; staff and managers keep their username. */
+    /** Pasien login dengan nomor ponsel; petugas dan manajer tetap memakai username. */
     private function accountName(string $login): string
     {
         if (preg_match('/[a-z]/i', $login)) {
@@ -175,17 +175,17 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $user = $request->user();
         $role = $user->role;
-        // Remembered for the session, so reopening the app ("/") returns to the companion view.
+        // Diingat selama sesi, jadi membuka ulang aplikasi ("/") kembali ke tampilan pendamping.
         $request->session()->put('companion', $asCompanion && $role === UserRole::Patient);
 
-        // The intended URL was stored while signed out and may belong to another role.
+        // URL tujuan disimpan saat belum login dan bisa jadi milik role lain.
         $intended = $request->session()->pull('url.intended');
         if ($intended && $role->owns(parse_url($intended, PHP_URL_PATH) ?? '/')) {
             return redirect($intended);
         }
 
-        // A companion is a patient account following someone else's visit: open that visit,
-        // or the list when there are several (or none yet). Staff and managers ignore the choice.
+        // Pendamping adalah akun pasien yang mengikuti kunjungan orang lain: buka kunjungan itu,
+        // atau daftarnya bila ada beberapa (atau belum ada). Petugas dan manajer mengabaikan pilihan ini.
         if ($request->session()->get('companion')) {
             return redirect(app(CompanionInvitations::class)->home($user) ?? '/pendampingan');
         }

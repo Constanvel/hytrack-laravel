@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * The doctor's record of one visit (Figma 47:2 frames 31–32): notes, prescription and the
- * confirmation. Only the visit's own doctor writes it; staff outside the doctor and
- * pharmacy never receive the notes.
+ * Catatan dokter untuk satu kunjungan (Figma 47:2 frame 31–32): catatan, resep, dan
+ * konfirmasinya. Hanya dokter kunjungan itu yang menulisnya; petugas selain dokter dan
+ * farmasi tidak pernah menerima catatannya.
  */
 class Examination extends Model
 {

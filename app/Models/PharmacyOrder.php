@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Preparation progress of one prescription. The medicines are the doctor's prescription
- * items (Examination). verified_at = pharmacist verified the prescription and started,
- * prepared_at = preparation finished (ready), called_at = patient called to the counter.
+ * Progres penyiapan satu resep. Daftar obatnya adalah butir resep dokter (Examination).
+ * verified_at = apoteker memverifikasi resep dan mulai menyiapkan, prepared_at = penyiapan
+ * selesai (siap diambil), called_at = pasien dipanggil ke loket.
  */
 class PharmacyOrder extends Model
 {
@@ -39,13 +39,13 @@ class PharmacyOrder extends Model
         return $this->belongsTo(Queue::class, 'queue_id', 'queue_id');
     }
 
-    /** The staff member behind the latest status change. */
+    /** Petugas yang terakhir mengubah status. */
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(Staff::class, 'updated_by_staff_id', 'staff_id');
     }
 
-    /** Number called at the pharmacy counter, e.g. "F-018". */
+    /** Nomor yang dipanggil di loket farmasi, mis. "F-018". */
     public function pickupNumber(): string
     {
         return sprintf('F-%03d', $this->pharmacy_order_id);

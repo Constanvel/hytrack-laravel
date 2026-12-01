@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Read-only patient screens: clinic and doctor selection, notifications. */
+/** Layar pasien yang hanya membaca data: pilih poliklinik dan dokter, serta notifikasi. */
 class PatientController extends Controller
 {
     public function clinics(WaitEstimator $estimator): Response
@@ -44,7 +44,7 @@ class PatientController extends Controller
             ?? Polyclinic::with('doctors')->orderBy('polyclinic_id')->firstOrFail();
         $dates = $queues->bookingDates();
 
-        // One grouped query for every doctor and date on the screen.
+        // Satu query berkelompok untuk semua dokter dan tanggal yang tampil di layar.
         $tickets = Queue::whereIn('doctor_id', $clinic->doctors->modelKeys())
             ->whereIn('service_date', $dates)
             ->where('queue_status', '!=', QueueStatus::Cancelled)
@@ -86,7 +86,7 @@ class PatientController extends Controller
                         'quota' => max(0, config('hytrack.daily_quota') - $count($doctor, $date)),
                         'wait' => $estimator->range($this->estimate(
                             $count($doctor, $date, [QueueStatus::Booked, QueueStatus::Waiting]),
-                            // A reported delay is about today's practice, not later dates.
+                            // Keterlambatan yang dilaporkan hanya berlaku untuk praktik hari ini, bukan tanggal lain.
                             $date === $dates[0] ? (int) $doctor->delay_minutes : 0,
                         )),
                     ]]),
@@ -100,7 +100,7 @@ class PatientController extends Controller
         $items = $patient->notifications()->latest('notification_id')->limit(50)->get();
         $unread = $items->whereNull('read_at')->modelKeys();
 
-        // Opening the list is the read confirmation; this response still shows what was new.
+        // Membuka daftar dianggap sudah membaca; respons ini masih menandai mana yang baru.
         Notification::whereKey($unread)->update(['read_at' => now()]);
 
         return Inertia::render('Notifications', [
@@ -114,13 +114,13 @@ class PatientController extends Controller
         ]);
     }
 
-    /** Riwayat kunjungan: every ticket of the signed-in patient, newest service date first. */
+    /** Riwayat kunjungan: semua tiket pasien yang sedang login, tanggal layanan terbaru di atas. */
     public function history(Request $request): Response
     {
         return Inertia::render('History', ['items' => VisitView::history($request->user()->patient)]);
     }
 
-    /** Listing estimate: people in line times the default consultation length. */
+    /** Estimasi di daftar: jumlah orang dalam antrean dikali lama pemeriksaan bawaan. */
     private function estimate(int $inLine, int $delay = 0): int
     {
         return $inLine * config('hytrack.default_service_minutes') + $delay;
