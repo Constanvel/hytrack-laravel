@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Services\Otp\LoggedOtp;
+use App\Services\Otp\OtpChannel;
+use App\Services\Otp\WhatsAppOtp;
+use App\Services\WhatsApp;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
 use Inertia\ExceptionResponse;
@@ -11,7 +15,11 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Whoever asks for an OtpChannel gets WhatsApp once WANGSAF_API_KEY is set, the log
+        // fallback otherwise. Decided on each resolve, so a changed config applies at once.
+        $this->app->bind(OtpChannel::class, fn ($app) => $app->make(WhatsApp::class)->enabled()
+            ? $app->make(WhatsAppOtp::class)
+            : new LoggedOtp);
     }
 
     public function boot(): void
