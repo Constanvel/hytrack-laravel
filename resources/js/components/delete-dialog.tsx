@@ -9,9 +9,9 @@ const HTTP_ERRORS: Record<number, string> = {
 };
 
 /**
- * The confirmation for every delete (Figma 31:273), and for the other actions that ask first.
- * A native modal <dialog>, so focus stays inside and Esc cancels. It sends the request itself
- * and stays open until the server accepts.
+ * Dialog konfirmasi untuk setiap penghapusan (Figma 31:273), dan untuk aksi lain yang perlu
+ * bertanya dulu. Memakai <dialog> modal bawaan browser, jadi fokus tetap di dalam dan Esc
+ * membatalkan. Dialog mengirim request-nya sendiri dan tetap terbuka sampai server menerima.
  */
 export function DeleteDialog({
   url,
@@ -32,15 +32,15 @@ export function DeleteDialog({
   url: string;
   method?: 'delete' | 'post';
   data?: Record<string, string>;
-  /** primary: an action that removes nothing, in the brand colour. */
+  /** primary: aksi yang tidak menghapus apa pun, dengan warna utama brand. */
   tone?: 'danger' | 'primary';
   icon?: string;
   title: string;
   description: string;
-  /** The record being acted on, and the lines under it on its card. */
+  /** Data yang sedang diproses, dan baris-baris keterangan di bawahnya pada kartu. */
   name: string;
   details: string[];
-  /** What happens next; a list when there is more than one effect. */
+  /** Apa yang terjadi selanjutnya; berupa daftar bila efeknya lebih dari satu. */
   note: string | string[];
   confirmLabel?: string;
   busyLabel?: string;
@@ -49,7 +49,7 @@ export function DeleteDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
-  // A ref, not state: a second click can arrive before React renders the disabled button.
+  // Memakai ref, bukan state: klik kedua bisa datang sebelum React merender tombol yang dinonaktifkan.
   const locked = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -58,20 +58,20 @@ export function DeleteDialog({
     cancel.current?.focus();
   }, []);
 
-  /** Plays the closing animation; the dialog's close event then calls onClose. */
+  /** Menjalankan animasi penutupan; event close milik dialog lalu memanggil onClose. */
   async function close() {
     locked.current = true;
     const node = dialog.current;
     if (!node) return onClose();
     node.classList.add('closing');
-    // Empty when the visitor asks for reduced motion, so this resolves at once. The timer
-    // covers a page whose frames are throttled: closing must never wait on a repaint.
+    // Kosong bila pengunjung meminta gerakan dikurangi, jadi langsung selesai. Timer ini menangani
+    // halaman yang frame-nya diperlambat: menutup dialog tidak boleh menunggu repaint.
     await Promise.race([
       Promise.allSettled(node.getAnimations().map((animation) => animation.finished)),
       new Promise((resolve) => setTimeout(resolve, 300)),
     ]);
-    node.close(); // the browser returns focus to the button that opened the dialog
-    // A deleted record takes that button with it: continue from the top of the page.
+    node.close(); // browser mengembalikan fokus ke tombol yang membuka dialog
+    // Data yang dihapus ikut menghapus tombol itu: lanjutkan dari atas halaman.
     if (document.activeElement === document.body || node.contains(document.activeElement)) {
       const main = document.getElementById('main');
       main?.setAttribute('tabindex', '-1');
@@ -99,13 +99,13 @@ export function DeleteDialog({
         setError('');
       },
       onSuccess: (page) => {
-        // A broken business rule redirects back with flash.error: nothing changed.
+        // Aturan bisnis yang dilanggar mengarahkan kembali dengan flash.error: tidak ada yang berubah.
         if (page.flash.error) return void fail(String(page.flash.error));
         done = true;
         void close();
       },
       onError: (errors) => void fail(Object.values(errors)[0] ?? FAILED),
-      // Returning false keeps this page, instead of swapping in an error screen.
+      // Mengembalikan false mempertahankan halaman ini, alih-alih menggantinya dengan layar error.
       onHttpException: (response) => fail(HTTP_ERRORS[response.status] ?? FAILED),
       onNetworkError: () =>
         fail('Koneksi ke server terputus. Perubahan belum terkonfirmasi; coba lagi.'),
@@ -117,7 +117,7 @@ export function DeleteDialog({
     });
   }
   const effects = Array.isArray(note) ? note : [note];
-  // On <body>, so no page style can reach in and every screen shows the same dialog.
+  // Ditempel di <body>, jadi style halaman tidak bisa memengaruhinya dan setiap layar menampilkan dialog yang sama.
   return createPortal(
     <dialog
       ref={dialog}
@@ -129,7 +129,7 @@ export function DeleteDialog({
         event.preventDefault();
         dismiss();
       }}
-      // Other ways of cancelling, such as the Android back gesture.
+      // Cara membatalkan lainnya, seperti gestur kembali di Android.
       onCancel={(event) => {
         event.preventDefault();
         dismiss();
@@ -157,7 +157,7 @@ export function DeleteDialog({
           {error}
         </p>
       )}
-      {/* aria-disabled keeps focus on the button, so Esc and Tab stay inside while busy. */}
+      {/* aria-disabled menjaga fokus di tombol, jadi Esc dan Tab tetap di dalam saat sedang memproses. */}
       <div className="delete-actions">
         <button
           ref={cancel}

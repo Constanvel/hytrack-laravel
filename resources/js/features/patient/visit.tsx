@@ -6,7 +6,7 @@ import { ActionLink, Notice, RowLink, Steps, TicketQr } from '@/components/ui';
 import { splitRoom, useAction, useLive } from '@/lib/live';
 import type { Visit as VisitData } from '@/types';
 
-/** Staff normally move a visit forward; in demo mode the patient may simulate that. */
+/** Biasanya petugas yang memajukan kunjungan; di mode demo pasien boleh menyimulasikannya. */
 function Simulate({
   legend,
   action,
@@ -36,7 +36,7 @@ function Simulate({
 }
 
 export function Visit() {
-  // Held above the screens, so the dialog survives the visit changing under it.
+  // Disimpan di atas layar-layar ini, jadi dialog tetap ada walau data kunjungan berubah di bawahnya.
   const [cancelling, setCancelling] = useState<VisitData | null>(null);
   return (
     <>
@@ -117,7 +117,7 @@ function VisitScreen({ onCancel }: { onCancel: (visit: VisitData) => void }) {
     );
   return (
     <Shell title="Tiket kunjungan" subtitle={visit.dateLabel.toUpperCase()} back="/" guide="tiket">
-      {/* Right after booking the flash already says so; one confirmation is enough. */}
+      {/* Tepat setelah booking pesan flash sudah memberi tahu; satu konfirmasi sudah cukup. */}
       {!flash.status && <Notice>✓ Antrean berhasil diambil</Notice>}
       <div className="connection-row" role="status">
         <strong>{live.online ? '● Terhubung' : '○ Koneksi terputus'}</strong>
@@ -128,7 +128,7 @@ function VisitScreen({ onCancel }: { onCancel: (visit: VisitData) => void }) {
       <section className="card marked ticket-card">
         <p className="eyebrow">NOMOR ANTREAN ANDA</p>
         <div className="ticket-number">{visit.ticket}</div>
-        {/* Figma 43:2 frame 04: the plus badge beside the number and a pulse line below it. */}
+        {/* Figma 43:2 frame 04: lencana plus di samping nomor dan garis denyut di bawahnya. */}
         <span className="ticket-badge" aria-hidden="true">
           +
         </span>
@@ -181,7 +181,7 @@ function VisitScreen({ onCancel }: { onCancel: (visit: VisitData) => void }) {
         <br />
         Estimasi berubah mengikuti pelayanan.
       </p>
-      {/* Family can follow from booking on, not only once the patient is in the queue. */}
+      {/* Keluarga bisa mengikuti sejak booking, bukan hanya setelah pasien masuk antrean. */}
       <RowLink href="/pendamping">Bagikan ke pendamping</RowLink>
       <HyaHelp />
       <RowLink href="/riwayat">Riwayat kunjungan</RowLink>
@@ -315,7 +315,7 @@ function Queue({ visit, live }: { visit: VisitData; live: ReturnType<typeof useL
           Lihat petunjuk ruangan
         </ActionLink>
       </section>
-      {/* Figma says "saat 2 pasien lagi"; the server warns once the patient is next (up_next). */}
+      {/* Figma menulis "saat 2 pasien lagi"; server memberi peringatan saat pasien berikutnya dipanggil (up_next). */}
       <p className="muted queue-reminder">
         Tetap di dekat ruang. Kami beri tahu saat giliran Anda berikutnya; dengarkan juga panggilan
         petugas.
@@ -385,7 +385,7 @@ function Pharmacy({ visit }: { visit: VisitData }) {
   const order = visit.pharmacy;
   const ready = order?.status === 'ready';
   const pickup = order?.pickupNumber ?? '—';
-  // A received prescription is being prepared: earlier steps ticked, the present one filled.
+  // Resep yang diterima sedang disiapkan: langkah sebelumnya dicentang, langkah saat ini diisi.
   const step = Math.max(
     1,
     ['received', 'preparing', 'checking', 'ready'].indexOf(order?.status ?? ''),
@@ -468,7 +468,7 @@ function Pharmacy({ visit }: { visit: VisitData }) {
   );
 }
 
-/** Kunjungan telah selesai (Figma 43:2 frame 10): what was done, then back to Beranda. */
+/** Kunjungan telah selesai (Figma 43:2 frame 10): apa saja yang dilakukan, lalu kembali ke Beranda. */
 function Completed({ visit }: { visit: VisitData }) {
   const medicine = visit.pharmacy;
   return (

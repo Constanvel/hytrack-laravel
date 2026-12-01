@@ -88,7 +88,7 @@ export function DoctorSchedule({
   doctors,
 }: {
   clinic: { id: number; name: string; room: string | null };
-  /** Every bookable service date, today first. */
+  /** Semua tanggal layanan yang bisa dipesan, hari ini di urutan pertama. */
   days: Day[];
   doctors: Doctor[];
 }) {
@@ -96,19 +96,19 @@ export function DoctorSchedule({
   const [date, setDate] = useState(days[0].date);
   const [doctorId, setDoctorId] = useState(doctors[0]?.id);
   const { busy, post, error } = useAction();
-  // Sisa kuota comes from the server and is refreshed by polling.
+  // Sisa kuota datang dari server dan diperbarui lewat polling.
   const live = useLive();
   const strip = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const day = days.find((item) => item.date === date)!;
   const doctor = doctors.find((item) => item.id === doctorId);
-  // The strip shows the selected day's month; the arrows jump to the first open day of the
-  // previous / next month inside the booking window.
+  // Strip menampilkan bulan dari hari yang dipilih; panah melompat ke hari buka pertama di
+  // bulan sebelumnya / berikutnya yang masih dalam rentang booking.
   const months = [...new Set(days.map((item) => item.month))];
   const month = months.indexOf(day.month);
   const jump = (to: number) => setDate(days.find((item) => item.month === months[to])!.date);
 
-  // Bring the selected date into view when it comes from the calendar or another month.
+  // Menggulir tanggal terpilih agar terlihat bila dipilih dari kalender atau bulan lain.
   useLayoutEffect(() => {
     const row = strip.current;
     const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -196,7 +196,7 @@ export function DoctorSchedule({
                 >
                   Kalender lengkap
                 </button>
-                {/* The browser's own date picker, limited to the booking window. */}
+                {/* Pemilih tanggal bawaan browser, dibatasi pada rentang booking. */}
                 <input
                   ref={picker}
                   type="date"
@@ -233,7 +233,7 @@ export function DoctorSchedule({
             {doctors.map((item) => {
               const selected = doctorId === item.id;
               const { quota, wait } = item.days[date];
-              // A reported delay is about today's practice only.
+              // Keterlambatan yang dilaporkan hanya berlaku untuk praktik hari ini.
               const delay = date === days[0].date ? item.delay : null;
               return (
                 <button

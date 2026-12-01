@@ -1,5 +1,5 @@
-/* The confirmation dialog (Figma 31:273). It lives on <body>, so it carries all of its own
-   styles. */
+/* Dialog konfirmasi (Figma 31:273). Dialog ini ditempel di <body>, jadi semua style-nya
+   dibawa sendiri. */
 .delete-dialog {
   width: min(364px, calc(100% - 48px));
   max-height: calc(100dvh - 32px);
@@ -152,7 +152,7 @@
   cursor: not-allowed;
   opacity: 0.7;
 }
-/* Actions that remove nothing keep the brand colour. */
+/* Aksi yang tidak menghapus apa pun tetap memakai warna utama brand. */
 .delete-dialog.primary .delete-mark {
   background: #e3f4ee;
 }
@@ -162,7 +162,7 @@
 .delete-dialog.primary .delete-actions .delete-confirm:hover:not([aria-disabled='true']) {
   background: #075b53;
 }
-/* Focus lands on <main> when the action removes the button that had it. */
+/* Fokus pindah ke <main> saat aksi menghapus tombol yang sedang difokus. */
 main[tabindex='-1']:focus {
   outline: none;
 }

@@ -15,7 +15,7 @@ interface Invitation {
   acceptedAt: string | null;
 }
 
-/** Patient side: invite family members to one visit, see who accepted, revoke any time. */
+/** Sisi pasien: mengundang anggota keluarga ke satu kunjungan, melihat siapa yang menerima, mencabut kapan saja. */
 export function CompanionAccess({ invitations }: { invitations: Invitation[] }) {
   const { props, flash } = usePage();
   const { visit, hospital } = props;
@@ -140,7 +140,7 @@ export function CompanionAccess({ invitations }: { invitations: Invitation[] }) 
   );
 }
 
-/** The invitation link. Guests sign in first; the companion then accepts with their account. */
+/** Tautan undangan. Tamu login dulu; pendamping lalu menerima dengan akunnya. */
 export function CompanionInvite({
   token,
   invite,
@@ -205,7 +205,7 @@ export function CompanionInvite({
   );
 }
 
-/** Everyone this account accompanies right now, each through their own invitation. */
+/** Semua orang yang sedang didampingi akun ini, masing-masing lewat undangannya sendiri. */
 export function CompanionList({
   patients,
 }: {
@@ -235,7 +235,7 @@ export function CompanionList({
   );
 }
 
-/** Status pill on the queue card. */
+/** Pil status di kartu antrean. */
 const stageLabel: Record<string, string> = {
   booked: 'Belum check-in',
   waiting: 'Menunggu',
@@ -244,7 +244,7 @@ const stageLabel: Record<string, string> = {
   pharmacy: 'Farmasi',
 };
 
-/** Shared frame of the companion screens: mint atmosphere, logo and the "Pendamping" badge. */
+/** Bingkai bersama layar pendamping: suasana mint, logo, dan lencana "Pendamping". */
 function CompanionPage({ children }: { children: ReactNode }) {
   const { flash } = usePage();
   return (
@@ -272,7 +272,7 @@ function CompanionPage({ children }: { children: ReactNode }) {
   );
 }
 
-/** Antrean pasien (Figma 31:136): the queue of one accompanied patient, view only. */
+/** Antrean pasien (Figma 31:136): antrean satu pasien yang didampingi, hanya untuk dilihat. */
 export function CompanionDashboard({
   shareId,
   progress: visit,

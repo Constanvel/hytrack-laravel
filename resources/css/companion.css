@@ -1,4 +1,4 @@
-/* Pantauan pendamping (Figma 27:303) and the patient's invitation list. */
+/* Pantauan pendamping (Figma 27:303) dan daftar undangan milik pasien. */
 .companion-shell .page-content {
   gap: 12px;
   padding-top: 12px;
@@ -179,7 +179,7 @@
   border-radius: 14px;
 }
 
-/* Patient side: one row per invitation. */
+/* Sisi pasien: satu baris per undangan. */
 .stack-list {
   display: flex;
   flex-direction: column;
@@ -203,8 +203,8 @@
   white-space: nowrap;
 }
 
-/* Antrean pasien, companion view (Figma 31:136). Same frame as sign-in: mint atmosphere on
-   top, waves at the end of the page; every card follows the 412px frame. */
+/* Antrean pasien, tampilan pendamping (Figma 31:136). Frame sama dengan login: suasana mint di
+   atas, gelombang di ujung halaman; setiap kartu mengikuti frame 412px. */
 .companion-page {
   min-height: 100dvh;
   background:
@@ -406,7 +406,7 @@
 }
 .companion-limit p {
   margin-top: 8px;
-  /* Figma #5c706c is 4.4:1 on this mint; one step darker reaches WCAG AA. */
+  /* Warna Figma #5c706c hanya 4.4:1 di mint ini; satu tingkat lebih gelap mencapai WCAG AA. */
   color: #566c65;
   font-size: 12px;
   line-height: 18px;

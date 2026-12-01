@@ -1,8 +1,8 @@
-/* Sign-in and sign-up (Figma 00a · Login, 00b · Sign up). Values follow the 412px frames;
-   line heights are Figma's pixel-snapped text boxes (font size × 1.4, rounded). */
+/* Login dan daftar (Figma 00a · Login, 00b · Sign up). Nilai mengikuti frame 412px; tinggi
+   baris memakai kotak teks Figma yang dibulatkan ke piksel (ukuran font × 1.4, dibulatkan). */
 .auth-page {
   min-height: 100dvh;
-  /* The waves end under the Android gesture bar in the frame, hence the -24px. */
+  /* Gelombang di frame berakhir di bawah bar gestur Android, karena itu -24px. */
   background: var(--bg) url('/assets/wave-mint.svg') left 0 bottom -24px / 100% 170px no-repeat;
   font-family: 'Inter', sans-serif;
   color: #173d3b;
@@ -10,7 +10,7 @@
 .auth-main {
   max-width: 412px;
   margin: 0 auto;
-  /* Bottom padding keeps the last line above the waves when the form is taller than the screen. */
+  /* Padding bawah menjaga baris terakhir di atas gelombang saat formulir lebih tinggi dari layar. */
   padding: 32px 24px 116px;
   display: flex;
   flex-direction: column;
@@ -108,9 +108,9 @@
 .auth-input input:focus-visible {
   outline: none;
 }
-/* Chrome paints saved credentials with its own pale-blue :-webkit-autofill background, which
-   beats `background: transparent` and shows as a blue slab inside the rounded field. Keep
-   autofill working; repaint it in the field's own colours instead. */
+/* Chrome mewarnai kredensial tersimpan dengan latar biru pucat :-webkit-autofill miliknya, yang
+   mengalahkan `background: transparent` dan tampak seperti blok biru di dalam kolom bulat. Autofill
+   tetap berfungsi; warnanya saja yang diganti dengan warna kolom itu sendiri. */
 .auth-input input:-webkit-autofill,
 .auth-input input:-webkit-autofill:hover,
 .auth-input input:-webkit-autofill:focus {
@@ -128,7 +128,7 @@
 .auth-eye {
   flex: none;
   display: flex;
-  /* 44px tall hit area without changing the 52px field. */
+  /* Area sentuh setinggi 44px tanpa mengubah kolom 52px. */
   padding: 12px 6px;
   margin: -12px -6px;
   border: 0;
@@ -204,7 +204,7 @@
   text-wrap: wrap;
 }
 .auth-benefit p {
-  /* Figma #5c706c is 4.43:1 on this card; one step darker reaches WCAG AA 4.5:1. */
+  /* Warna Figma #5c706c hanya 4.43:1 di kartu ini; satu tingkat lebih gelap mencapai WCAG AA 4.5:1. */
   color: #5b6f6b;
   font-size: 13px;
   line-height: 18px;
@@ -249,7 +249,7 @@
 .auth-consent input[aria-invalid='true'] {
   border-color: #9b3b1f;
 }
-/* Prototype toggle under the sign-in form. */
+/* Tombol prototipe di bawah formulir login. */
 .auth-prototype {
   display: flex;
   flex-direction: column;
@@ -327,9 +327,9 @@
   background: #e1efe7;
 }
 
-/* Sign-in (Figma 00a · Login, node 31:53): mint atmosphere on top, role choice above the form.
-   Identity → form 24px, form → help 12px; the last line sits 18px above the frame's end, over
-   the waves, as in the design. */
+/* Login (Figma 00a · Login, node 31:53): suasana mint di atas, pilihan role di atas formulir.
+   Identitas → formulir 24px, formulir → bantuan 12px; baris terakhir 18px di atas ujung frame,
+   di atas gelombang, seperti di desain. */
 .auth-login {
   background:
     url('/assets/atmos-mint.svg') left top / 100% 220px no-repeat,
@@ -382,7 +382,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-/* 176×112 cards; content sits 12px from the outer edge whatever the border width. */
+/* Kartu 176×112; isi berjarak 12px dari tepi luar berapa pun tebal bordernya. */
 .auth-role {
   position: relative;
   display: flex;
@@ -423,7 +423,7 @@
 .auth-role:has(input:checked) strong {
   color: #086f65;
 }
-/* Figma #5c706c is 4.43:1 on the selected mint; one step darker reaches WCAG AA 4.5:1. */
+/* Warna Figma #5c706c hanya 4.43:1 di mint terpilih; satu tingkat lebih gelap mencapai WCAG AA 4.5:1. */
 .auth-role:has(input:checked) small {
   color: #5b6f6b;
 }
@@ -434,7 +434,7 @@
   line-height: 18px;
   white-space: pre-line;
 }
-/* Radio mark at 16px from the top and 14px from the right edge of the card. */
+/* Tanda radio 16px dari atas dan 14px dari tepi kanan kartu. */
 .auth-radio {
   position: absolute;
   top: 15px;
@@ -465,7 +465,7 @@
   }
 }
 
-/* Sign-up steps 2 and 3 (Figma 32:286 Kode OTP, 32:330 Verifikasi berhasil). */
+/* Pendaftaran langkah 2 dan 3 (Figma 32:286 Kode OTP, 32:330 Verifikasi berhasil). */
 .verify-page {
   background: #f6f8f4;
 }

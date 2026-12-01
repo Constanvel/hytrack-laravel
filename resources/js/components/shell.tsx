@@ -24,21 +24,21 @@ export function Shell({
   children: ReactNode;
   hya?: boolean;
   queue?: boolean;
-  /** No navigation, bell or Hya: for the sign-in screen and the public companion link. */
+  /** Tanpa navigasi, lonceng, atau Hya: untuk layar login dan tautan pendamping publik. */
   bare?: boolean;
-  /** Keep the bottom nav on a bare page (Figma 43:2 Riwayat kunjungan). */
+  /** Tetap menampilkan navigasi bawah di halaman polos (Figma 43:2 Riwayat kunjungan). */
   nav?: boolean;
   guide?: GuideStep;
-  /** Background accent from the design: mint waves above the nav, or a corner wave behind Hya. */
+  /** Aksen latar dari desain: gelombang mint di atas navigasi, atau gelombang sudut di belakang Hya. */
   decor?: 'waves' | 'corner';
-  /** Header shows the HyTrack logo and tagline (as on sign-in) instead of title and subtitle. */
+  /** Header menampilkan logo dan tagline HyTrack (seperti di login), bukan judul dan subjudul. */
   brand?: boolean;
-  /** The screen's main action, pinned at the bottom in place of the bottom nav (Figma 22:2). */
+  /** Aksi utama layar, disematkan di bawah menggantikan navigasi bawah (Figma 22:2). */
   action?: ReactNode;
   className?: string;
 }) {
   const { url, props, flash } = usePage();
-  // Prototype pages live under /prototipe; the nav highlights the same tab either way.
+  // Halaman prototipe berada di bawah /prototipe; navigasi tetap menyorot tab yang sama.
   const path = url.split('?')[0].replace(/^\/prototipe(?=\/|$)/, '') || '/';
   const { visible: guiding } = useGuide(guide);
   useTuckedFab(url);
@@ -135,9 +135,9 @@ export function Shell({
   );
 }
 /**
- * The page reserves no room for the Hya bubble, so its last section sits right above the nav.
- * The bubble steps aside from the check-in QR wherever it is, so the code stays scannable,
- * and, once scrolled to the end, from any control or text it would hide for good.
+ * Halaman tidak menyediakan ruang untuk gelembung Hya, jadi bagian terakhirnya tepat di atas navigasi.
+ * Gelembung menyingkir dari QR check-in di mana pun posisinya agar kode tetap bisa dipindai,
+ * dan, setelah digulir sampai akhir, dari kontrol atau teks apa pun yang akan tertutup olehnya.
  */
 function useTuckedFab(url: string) {
   useEffect(() => {
@@ -176,7 +176,7 @@ function useTuckedFab(url: string) {
   }, [url]);
 }
 export function HyaHelp({ title = 'Ada yang bisa Hya bantu?', avatar = false, large = false }) {
-  // Akun (Figma 43:2 frame 16): a taller card, title on two lines, Hya's portrait on the right.
+  // Akun (Figma 43:2 frame 16): kartu lebih tinggi, judul dua baris, potret Hya di kanan.
   if (large)
     return (
       <Link href="/hya" className="hya-help large">

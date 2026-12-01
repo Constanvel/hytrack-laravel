@@ -11,7 +11,7 @@ import {
 import { Notice } from '@/components/ui';
 import { ACCOUNT_HELP } from './auth-form';
 
-/** Sign-up steps 2 and 3 (Figma 32:286 "Kode OTP", 32:330 "Verifikasi berhasil"). */
+/** Pendaftaran langkah 2 dan 3 (Figma 32:286 "Kode OTP", 32:330 "Verifikasi berhasil"). */
 function VerifyPage({
   step,
   top,
@@ -72,7 +72,7 @@ export function RegisterOtp({
   resendIn: number;
   expiresIn: number;
   demoCode: string | null;
-  /** "WhatsApp" once the Wangsaf gateway is configured. */
+  /** "WhatsApp" bila gateway Wangsaf sudah dikonfigurasi. */
   channel?: string;
 }) {
   const page = usePage();
@@ -80,7 +80,7 @@ export function RegisterOtp({
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const [left, setLeft] = useState(resendIn);
-  // Every visit (first load, resend) brings a fresh countdown from the server.
+  // Setiap kunjungan halaman (pertama kali, kirim ulang) membawa hitung mundur baru dari server.
   const [visit, setVisit] = useState(page.props);
   if (visit !== page.props) {
     setVisit(page.props);
@@ -92,7 +92,7 @@ export function RegisterOtp({
     return () => clearTimeout(timer);
   }, [left]);
 
-  /** Writes typed or pasted digits from box `index` on and moves focus past them. */
+  /** Menulis digit yang diketik atau ditempel mulai dari kotak `index`, lalu memindahkan fokus melewatinya. */
   function put(index: number, value: string) {
     const typed = value
       .replace(/\D/g, '')
@@ -106,7 +106,7 @@ export function RegisterOtp({
     if (typed.length) boxes.current[Math.min(index + typed.length, 5)]?.focus();
   }
   function key(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    // A digit always replaces the box and moves on, even when it is the same digit (no change event).
+    // Digit selalu mengganti isi kotak lalu pindah, walaupun digitnya sama (tidak ada event change).
     if (/^\d$/.test(event.key)) {
       event.preventDefault();
       put(index, event.key);
@@ -179,7 +179,7 @@ export function RegisterOtp({
               maxLength={index === 0 ? 6 : 1}
               value={digit}
               autoFocus={index === 0}
-              // Typing over a filled box replaces its digit.
+              // Mengetik di kotak yang sudah terisi mengganti digitnya.
               onFocus={(e) => e.target.select()}
               onChange={(e) => put(index, e.target.value)}
               onKeyDown={(e) => key(index, e)}

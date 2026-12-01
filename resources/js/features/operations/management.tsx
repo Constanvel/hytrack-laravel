@@ -34,13 +34,13 @@ interface Props {
   report: Report;
 }
 
-/** Figma 43:2 frames 12 and 24 always show 07.00–15.00. */
+/** Figma 43:2 frame 12 dan 24 selalu menampilkan 07.00–15.00. */
 const HOURS = ['07', '08', '09', '10', '11', '12', '13', '14', '15'].map((h) => `${h}.00`);
 const nextHour = (hour: string) => `${String(Number(hour.slice(0, 2)) + 1).padStart(2, '0')}.00`;
-/** Slowest hour of a stage. */
+/** Jam paling lambat dari suatu tahap. */
 const peakOf = (hourly: Hour[]) =>
   hourly.reduce<Hour | null>((top, row) => (!top || row.wait > top.wait ? row : top), null);
-/** "+18 mnt" / "−2 mnt" against the target. */
+/** "+18 mnt" / "−2 mnt" dibandingkan target. */
 const gap = (wait: number, target: number) =>
   wait > target ? `+${wait - target} mnt` : wait < target ? `−${target - wait} mnt` : '0 mnt';
 /** "A", "A dan B", "A, B dan C". */
@@ -90,7 +90,7 @@ function Pill({ empty }: { empty: boolean }) {
   return <Notice>{empty ? 'Belum ada data' : 'Data contoh'}</Notice>;
 }
 
-/** Date and clinic selects; frames 24–25 add a third select and a pale export button. */
+/** Pilihan tanggal dan poliklinik; frame 24–25 menambah pilihan ketiga dan tombol ekspor pucat. */
 function Filters({
   dates,
   clinics,
@@ -226,7 +226,7 @@ function WaitChart({ hourly, target, label }: { hourly: Hour[]; target: number; 
   );
 }
 
-/** "Perlu perhatian": the slowest clinic, or what is still missing. */
+/** "Perlu perhatian": poliklinik paling lambat, atau data yang masih kurang. */
 function Attention({ report, today, idle }: { report: Report; today: string; idle: string[] }) {
   const slowest = report.clinics.find((row) => row.wait !== null);
   const peak = peakOf(report.hourly);
@@ -726,7 +726,7 @@ const readHistory = (): Download[] => {
   }
 };
 
-/** Frame 26 / 30. PDF prints the preview; CSV uses the existing export. */
+/** Frame 26 / 30. PDF mencetak pratinjau; CSV memakai fitur ekspor yang sudah ada. */
 function Reports(page: Page) {
   const { report, empty, date, dates, clinics, clinicId } = page;
   const [kind, setKind] = useState<Kind>('summary');
@@ -749,11 +749,11 @@ function Reports(page: Page) {
     try {
       localStorage.setItem(HISTORY, JSON.stringify(next));
     } catch {
-      // History is a convenience; the download itself already happened.
+      // Riwayat hanya pelengkap; unduhannya sendiri sudah terjadi.
     }
   };
   const current = { kind, date, label, clinicId, format };
-  /** Re-download a history row: CSV links straight to the export, PDF prints its filters. */
+  /** Mengunduh ulang baris riwayat: CSV langsung ke tautan ekspor, PDF mencetak sesuai filternya. */
   const again = (row: Download) => {
     if (row.date === date && row.clinicId === clinicId) window.print();
     else visit(row.date, row.clinicId, { onSuccess: () => setTimeout(() => window.print(), 300) });

@@ -152,14 +152,14 @@ summary:focus-visible {
   margin: auto;
   min-height: 100dvh;
   /*
-    Clears only the bottom nav or the pinned action bar (both 80px): the last section ends at the
-    page's own 28px padding above it, with no empty band. The Hya bubble floats over the page.
+    Hanya memberi ruang untuk navigasi bawah atau bar aksi yang disematkan (keduanya 80px): bagian
+    terakhir berhenti di padding 28px halaman di atasnya, tanpa pita kosong. Gelembung Hya melayang di atas halaman.
   */
   padding-bottom: calc(80px + env(safe-area-inset-bottom));
   position: relative;
-  /* Lets the decorative accents (z-index: -1) sit behind content but above the shell background. */
+  /* Agar aksen dekoratif (z-index: -1) berada di belakang konten tetapi di atas latar kerangka. */
   isolation: isolate;
-  /* Mint atmosphere on top and a soft mint fade at the page end, as in every 31:2 frame. */
+  /* Suasana mint di atas dan gradasi mint lembut di ujung halaman, seperti di setiap frame 31:2. */
   background:
     url('/assets/atmos-mint.svg') left top / 100% 220px no-repeat,
     linear-gradient(rgba(224, 239, 230, 0), rgba(224, 239, 230, 0.8)) left bottom / 100% 230px
@@ -167,8 +167,8 @@ summary:focus-visible {
     var(--bg);
 }
 /*
-  Background accents from the design. They belong to the page, not the viewport: placed at the
-  end of the page, just above the bottom nav, behind the last section, and scroll with it.
+  Aksen latar dari desain. Aksen ini milik halaman, bukan viewport: diletakkan di ujung halaman,
+  tepat di atas navigasi bawah, di belakang bagian terakhir, dan ikut tergulir.
 */
 .decor-waves::before,
 .decor-corner::before {
@@ -185,8 +185,8 @@ summary:focus-visible {
   background: url('/assets/wave-mint.svg') center bottom / 100% 170px no-repeat;
 }
 /*
-  Figma 43:2 frame 01, on its 412px width: 192x272 flush right, ending 73px under the nav's top
-  edge, layer opacity 12% x image 80%. Narrower screens scale it down.
+  Figma 43:2 frame 01, pada lebar 412px: 192x272 rata kanan, berakhir 73px di bawah tepi atas
+  navigasi, opacity layer 12% x gambar 80%. Layar yang lebih sempit mengecilkannya.
 */
 .decor-corner::before {
   left: auto;
@@ -216,7 +216,7 @@ summary:focus-visible {
   min-width: 0;
   flex: 1;
 }
-/* Logo + name + tagline shared by the auth screens and the patient home header. */
+/* Logo + nama + tagline, dipakai bersama oleh layar login/daftar dan header Beranda pasien. */
 .lockup {
   display: flex;
   align-items: center;
@@ -256,7 +256,7 @@ summary:focus-visible {
 .heading h1 {
   line-height: 1.3;
 }
-/* Sub-pages: a 21px title beside the back chip. */
+/* Sub-halaman: judul 21px di samping tombol kembali. */
 .back + .heading h1 {
   font-size: 21px;
 }
@@ -329,7 +329,7 @@ summary:focus-visible {
   font-weight: 500;
   color: var(--muted);
 }
-/* A screen's main action pinned in place of the bottom nav, same frame and height. */
+/* Aksi utama layar disematkan menggantikan navigasi bawah, dengan bingkai dan tinggi yang sama. */
 .action-bar {
   position: fixed;
   bottom: 0;
@@ -339,7 +339,7 @@ summary:focus-visible {
   max-width: 540px;
   height: calc(80px + env(safe-area-inset-bottom));
   padding: 14px 24px calc(14px + env(safe-area-inset-bottom));
-  /* Content fades out under the pinned button instead of meeting a hard edge. */
+  /* Konten memudar di bawah tombol yang disematkan, bukan terpotong tajam. */
   background: linear-gradient(rgba(238, 245, 240, 0), #eef5f0 14px);
   z-index: 10;
 }
@@ -368,7 +368,7 @@ summary:focus-visible {
   border-radius: 22px;
   box-shadow: var(--shadow);
 }
-/* Card with the short teal marker on its left edge (Figma "Penanda kartu"). */
+/* Kartu dengan penanda teal pendek di tepi kirinya (Figma "Penanda kartu"). */
 .card.marked {
   position: relative;
 }
@@ -432,7 +432,7 @@ summary:focus-visible {
 .button:hover {
   background: linear-gradient(168deg, #075c54, #13776a);
 }
-/* The arrow asset is teal; on the gradient it turns white. */
+/* Aset panah berwarna teal; di atas gradasi berubah putih. */
 .button:not(.secondary, .white, .danger) .icon img {
   filter: brightness(0) invert(1);
 }
@@ -508,7 +508,7 @@ hr {
   color: var(--primary);
   min-height: 44px;
 }
-/* Under a section ending in a 44px text button, the 20px page gap reads as twice that. */
+/* Di bawah bagian yang diakhiri tombol teks 44px, jarak halaman 20px terlihat dua kali lipat. */
 .page-content > section + .inline-link {
   margin-top: -12px;
 }
@@ -594,7 +594,7 @@ hr {
   flex-direction: column;
   gap: 20px;
 }
-/* Figma 43:2 frame 02: marked card, arrow on the name's line. */
+/* Figma 43:2 frame 02: kartu bertanda, panah sejajar dengan baris nama. */
 .clinic-list .row-link {
   position: relative;
   align-items: flex-start;
@@ -647,7 +647,7 @@ hr {
 .ticket-metrics {
   position: relative;
 }
-/* Dot-grid accent at the right edge of the ticket estimate, behind the text. */
+/* Aksen pola titik di tepi kanan estimasi tiket, di belakang teks. */
 .ticket-metrics::after {
   content: '';
   position: absolute;
@@ -667,7 +667,7 @@ hr {
 }
 .ticket-card {
   padding: 22px;
-  /* Keeps the pulse line (z-index: -1) between the card and its words. */
+  /* Menjaga garis denyut (z-index: -1) tetap di antara kartu dan teksnya. */
   isolation: isolate;
 }
 /* Kunjungan telah selesai (Figma 43:2 frame 10). */
@@ -787,7 +787,7 @@ hr {
   z-index: -1;
   pointer-events: none;
 }
-/* The badge, pulse and dots are placed for the 412px frame; narrower, the words need the room. */
+/* Lencana, denyut, dan titik diatur untuk frame 412px; di layar lebih sempit, teks butuh ruangnya. */
 @media (max-width: 379px) {
   .ticket-badge,
   .ticket-pulse,
@@ -900,7 +900,7 @@ hr {
   position: relative;
   gap: 8px;
 }
-/* "Masih bingung? Tanya Hya" (Figma 23): the large Hya portrait overlaps the card's left edge. */
+/* "Masih bingung? Tanya Hya" (Figma 23): potret Hya yang besar menumpuk tepi kiri kartu. */
 .hya-help.with-avatar {
   justify-content: flex-start;
   gap: 16px;
@@ -916,9 +916,9 @@ hr {
 .hya-help.with-avatar > span:not(.avatar) {
   flex: 1;
 }
-/* "Ada yang bisa Hya bantu?" (Figma 43:2 frame 04): title, "Tanya Hya" and an arrow. Hya
-   herself is the floating bubble; the card ends 66px early (65px bubble + 16px margin - 24px
-   gutter, plus air) so the two never overlap. */
+/* "Ada yang bisa Hya bantu?" (Figma 43:2 frame 04): judul, "Tanya Hya", dan panah. Hya
+   sendiri adalah gelembung yang melayang; kartu berhenti 66px lebih awal (gelembung 65px + margin
+   16px - gutter 24px, ditambah sedikit ruang) agar keduanya tidak pernah bertumpuk. */
 .hya-help:not(.with-avatar, .large) {
   margin-right: 66px;
   padding: 12px 16px 12px 20px;
@@ -928,7 +928,7 @@ hr {
   line-height: 1.4;
   text-wrap: balance;
 }
-/* 16px under a closing card puts it level with the bubble at the end of the page. */
+/* Jarak 16px di bawah kartu penutup membuatnya sejajar dengan gelembung di ujung halaman. */
 .page-content:has(> .hya-help:not(.with-avatar, .large):last-child) {
   padding-bottom: 16px;
 }
@@ -1000,7 +1000,7 @@ hr {
     opacity 0.18s ease-out,
     visibility 0.18s;
 }
-/* At the page end the bubble gives way to the link or button under it (see useTuckedFab). */
+/* Di ujung halaman, gelembung memberi jalan untuk tautan atau tombol di bawahnya (lihat useTuckedFab). */
 .hya-fab.is-tucked {
   opacity: 0;
   visibility: hidden;
@@ -1008,7 +1008,7 @@ hr {
 .hya-fab .avatar-large {
   margin: 0;
 }
-/* A card with its own portrait (Akun, "Masih bingung?") takes the bubble's place. */
+/* Kartu yang punya potret sendiri (Akun, "Masih bingung?") menggantikan posisi gelembung. */
 .page-content:has(.hya-help.with-avatar, .hya-help.large) ~ .hya-fab {
   display: none;
 }
@@ -1093,7 +1093,7 @@ hr {
 .steps .done .step-number {
   font-size: 13px;
 }
-/* Guide steps (Figma 23): teal "01" in place of the circle, text aligned to the top. */
+/* Langkah panduan (Figma 23): "01" teal menggantikan lingkaran, teks rata atas. */
 .steps.numbered {
   padding: 22px 20px;
 }
@@ -1136,7 +1136,7 @@ hr {
 }
 .chat-shell .page-header {
   border-bottom: 1px solid var(--border);
-  /* Figma 43:2 frames 19/21: back chip at x 11, Hya (32px) at x 74, title at x 118. */
+  /* Figma 43:2 frame 19/21: tombol kembali di x 11, Hya (32px) di x 74, judul di x 118. */
   padding-left: 11px;
   padding-right: 12px;
 }
@@ -1415,7 +1415,7 @@ hr {
   justify-content: flex-start;
   margin-bottom: 8px;
 }
-/* Figma's muted on the mint card is 4.3:1; a shade darker reaches WCAG AA at 12px. */
+/* Warna muted Figma di kartu mint hanya 4.3:1; satu tingkat lebih gelap mencapai WCAG AA di 12px. */
 .support-card .muted {
   color: #4d625e;
 }
@@ -1539,7 +1539,7 @@ details p {
   .page-content {
     padding-inline: 56px;
   }
-  /* The bubble sits in the margin beside the column here. */
+  /* Di sini gelembung berada di margin, di samping kolom. */
   .hya-help:not(.with-avatar, .large) {
     margin-right: 0;
   }
@@ -1607,7 +1607,7 @@ details p {
   }
 }
 
-/* Added for the Laravel backend: sign-in fields, unread marker, notification list. */
+/* Ditambahkan untuk backend Laravel: kolom login, penanda belum dibaca, daftar notifikasi. */
 .field {
   display: flex;
   flex-direction: column;
@@ -1647,7 +1647,7 @@ details p {
 .share-link {
   word-break: break-all;
 }
-/* Shown above every /prototipe screen. */
+/* Tampil di atas setiap layar /prototipe. */
 .prototype-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1665,7 +1665,7 @@ details p {
   text-decoration: underline;
 }
 
-/* Riwayat kunjungan (Figma 31:3). No navigation: the page ends after the note. */
+/* Riwayat kunjungan (Figma 31:3). Tanpa navigasi: halaman berakhir setelah catatan. */
 .history-shell {
   padding-bottom: env(safe-area-inset-bottom);
 }

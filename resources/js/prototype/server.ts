@@ -1,5 +1,5 @@
-// Prototype mode: a pretend Laravel that answers Inertia visits from recorded fixtures.
-// No database, no session, nothing leaves the browser. Re-record with `npm run prototype:record`.
+// Mode prototipe: Laravel tiruan yang menjawab kunjungan Inertia dari fixture hasil rekaman.
+// Tanpa database, tanpa sesi, tidak ada yang keluar dari browser. Rekam ulang dengan `npm run prototype:record`.
 import data from './fixtures.json';
 
 type Props = Record<string, unknown>;
@@ -22,7 +22,7 @@ export const PREFIX = '/prototipe';
 export interface State {
   user: User | null;
   step: number;
-  /** Signed in as Pendamping: "/" opens the companion view, as in routes/web.php. */
+  /** Login sebagai Pendamping: "/" membuka tampilan pendamping, seperti di routes/web.php. */
   companion?: boolean;
 }
 export const initialState: State = { user: null, step: 0 };
@@ -39,14 +39,14 @@ export interface Page {
 }
 
 const LAST = fixtures.steps.length - 1;
-// Steps recorded by record.mjs: 0 no visit, 1 booked, 2 invite sent, 3 companion following, 4+ the visit moving on.
+// Langkah yang direkam record.mjs: 0 tanpa kunjungan, 1 booking, 2 undangan terkirim, 3 pendamping mengikuti, 4+ kunjungan berjalan.
 const BOOKED = 1;
 const INVITED = 2;
 const FOLLOWING = 3;
 const CHECKED_IN = 4;
 const SAVED = 'Mode prototype: perubahan hanya contoh dan tidak disimpan.';
 
-/** Roles own their own area; everyone else is sent home, as Laravel's role middleware does. */
+/** Setiap role punya areanya sendiri; selain itu dikembalikan ke beranda, seperti middleware role di Laravel. */
 function owner(path: string): 'patient' | 'staff' | 'manager' | 'guest' | 'any' {
   if (['/masuk', '/masuk/internal', '/daftar', '/daftar/verifikasi'].includes(path)) return 'guest';
   if (path.startsWith('/pantauan/')) return 'any';
@@ -58,9 +58,9 @@ function owner(path: string): 'patient' | 'staff' | 'manager' | 'guest' | 'any' 
 function lookup(state: State, path: string, query: URLSearchParams): Recorded | null {
   const user = state.user ?? 'guest';
   if (path === '/') return { component: 'Home', props: {} };
-  // Staff and manager sample accounts sign in here only, as in the real app.
+  // Akun contoh petugas dan manajer hanya login di sini, seperti di aplikasi asli.
   if (path === '/masuk/internal') return { component: 'InternalLogin', props: {} };
-  // Sign-up steps 2 and 3: no SMS in the prototype, so the code is shown (any 6 digits pass).
+  // Langkah daftar 2 dan 3: prototipe tidak mengirim SMS, jadi kodenya ditampilkan (6 digit apa pun diterima).
   if (path === '/daftar/verifikasi')
     return {
       component: 'RegisterOtp',
@@ -77,7 +77,7 @@ function lookup(state: State, path: string, query: URLSearchParams): Recorded | 
     );
     return key ? fixtures.pages[key] : null;
   }
-  query.delete('tanggal'); // recorded for one day only
+  query.delete('tanggal'); // hanya direkam untuk satu hari
   const poli = query.get('poli');
   const candidates = [
     query.size ? `${path}?${query}` : path,
@@ -136,7 +136,7 @@ function render(state: State, url: string, flash: Flash = {}): Page {
   };
 }
 
-/** Which account a sign-in becomes: staff and manager by username, Ahmad by his number, otherwise Siti. */
+/** Akun hasil login: petugas dan manajer dari username, Ahmad dari nomornya, selain itu Siti. */
 export function accountFor(username: string): User {
   const name = username.trim().toLowerCase();
   if (name === 'dina' || name === 'petugas') return 'dina';
@@ -146,8 +146,8 @@ export function accountFor(username: string): User {
 }
 
 /**
- * Handles one Inertia request. `path` has no /prototipe prefix; `from` is the page the visit
- * started on, used where Laravel would `return back()`.
+ * Menangani satu request Inertia. `path` tanpa prefix /prototipe; `from` adalah halaman tempat
+ * kunjungan dimulai, dipakai di tempat Laravel akan memanggil `return back()`.
  */
 export function respond(
   state: State,
@@ -170,7 +170,7 @@ export function respond(
   }
   if (route === '/masuk') {
     s.user = accountFor(String(body.username ?? ''));
-    // "Masuk sebagai: Pendamping" opens the companion view, as AuthController does.
+    // "Masuk sebagai: Pendamping" membuka tampilan pendamping, seperti AuthController.
     s.companion = body.as === 'companion' && fixtures.users[s.user].auth.role === 'patient';
     if (s.companion) return go('/pendampingan');
     return go(fixtures.users[s.user].home);
@@ -186,7 +186,7 @@ export function respond(
     });
   }
   if (route === '/keluar') {
-    // Internal accounts go back to their own sign-in page, as AuthController::destroy does.
+    // Akun internal kembali ke halaman login-nya sendiri, seperti AuthController::destroy.
     const internal = s.user !== null && fixtures.users[s.user].auth.role !== 'patient';
     s.user = null;
     s.companion = false;
@@ -198,7 +198,7 @@ export function respond(
     if (s.step !== 0 && s.step !== LAST)
       return go('/kunjungan', { error: 'Anda masih memiliki kunjungan aktif.' });
     s.step = BOOKED;
-    // Only one booking was recorded; say so when the patient picked another schedule.
+    // Hanya satu booking yang direkam; beri tahu bila pasien memilih jadwal lain.
     const recorded = Object.keys(fixtures.steps[0].pages)
       .join()
       .match(/dokter=(\d+)/)?.[1];
@@ -240,7 +240,7 @@ export function respond(
     return go('/pendampingan', { status: 'Anda berhenti memantau kunjungan ini.' });
   }
   if (route.startsWith('/data-pasien')) return go('/data-pasien', { status: SAVED });
-  // Master data is not part of the sample visit, so saving it must not move the visit on.
+  // Data master bukan bagian dari kunjungan contoh, jadi menyimpannya tidak boleh memajukan kunjungan.
   if (route.startsWith('/petugas/poliklinik')) return back({ status: SAVED });
   if (route === '/petugas/scan')
     return back(
@@ -259,7 +259,7 @@ export function respond(
   return back({ status: SAVED });
 }
 
-/** Hya answers from the closest recorded step at or before this one. */
+/** Hya menjawab dari langkah rekaman terdekat pada atau sebelum langkah ini. */
 export function hya(state: State, question: string): string {
   const recorded = Object.keys(fixtures.hya)
     .map(Number)

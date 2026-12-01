@@ -78,8 +78,8 @@ export function Notice({
   );
 }
 /**
- * Numbered steps in a marked card. `done` steps before it show a tick and `current` is filled,
- * as in Figma 07 and 08; `numbered` gives the guide's plain "01" style (Figma 23).
+ * Langkah bernomor di dalam kartu bertanda. Langkah sebelum `done` menampilkan centang dan `current`
+ * diisi penuh, seperti di Figma 07 dan 08; `numbered` memberi gaya "01" polos milik panduan (Figma 23).
  */
 export function Steps({
   items,
@@ -118,7 +118,7 @@ export function Steps({
     </ol>
   );
 }
-/** The check-in QR, drawn from the signed payload the server issues for this visit. */
+/** QR check-in, digambar dari payload bertanda tangan yang diterbitkan server untuk kunjungan ini. */
 export function TicketQr({ value, label }: { value: string; label: string }) {
   const qr = qrcode(0, 'M');
   qr.addData(value);

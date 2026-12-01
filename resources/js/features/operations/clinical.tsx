@@ -5,9 +5,9 @@ import { Notice } from '@/components/ui';
 import type { Payload } from '@/lib/live';
 
 /**
- * Figma 47:2 frames 31–37: the doctor's examination and prescription, support services
- * and the pharmacy detail. All data comes from StaffController / ClinicalBoard; what a
- * viewer may read (notes, prescription items, results) is decided on the server.
+ * Figma 47:2 frame 31–37: pemeriksaan dan resep dokter, layanan penunjang, dan detail farmasi.
+ * Semua data datang dari StaffController / ClinicalBoard; apa yang boleh dibaca seseorang
+ * (catatan, butir resep, hasil) diputuskan di server.
  */
 
 export type Send = (method: 'post', url: string, data: Payload, onSuccess?: () => void) => void;
@@ -125,7 +125,7 @@ export interface OrderRow {
 
 const STEPS = ['Kedatangan', 'Poli & dokter', 'Penunjang*', 'Farmasi', 'Selesai'];
 
-/** "Tahapan pelayanan": five 220px tabs, the current one in mint. */
+/** "Tahapan pelayanan": lima tab 220px, tab yang aktif berwarna mint. */
 export function ServiceSteps({ current }: { current: number }) {
   return (
     <ol className="cl-steps" aria-label="Tahapan pelayanan">
@@ -191,8 +191,8 @@ function PatientCard({
   );
 }
 
-/** "Aksi halaman": footnote, secondary (mint) and primary buttons. */
-/** Frames 31 and 33 use 188/366px buttons (`wide`); the others 230/324px. */
+/** "Aksi halaman": catatan kaki, tombol sekunder (mint), dan tombol utama. */
+/** Frame 31 dan 33 memakai tombol 188/366px (`wide`); yang lain 230/324px. */
 function ActionRow({
   note,
   wide,
@@ -210,7 +210,7 @@ function ActionRow({
   );
 }
 
-/** A modal on the native <dialog> element; Escape and the × close it. */
+/** Modal dengan elemen <dialog> bawaan; tombol Escape dan × menutupnya. */
 export function Dialog({
   title,
   eyebrow,
@@ -359,7 +359,7 @@ export function DoctorExam({
       supportUnits={supportUnits}
       busy={busy}
       error={error}
-      // Stay on this patient after saving: confirmed rows move down the list (frame 32).
+      // Tetap di pasien ini setelah menyimpan: baris yang dikonfirmasi turun ke bawah daftar (frame 32).
       send={(...args) => {
         onPick(row.id);
         send(...args);
@@ -368,7 +368,7 @@ export function DoctorExam({
   );
 }
 
-/** Other rooms see who is with a doctor, never the notes or prescription. */
+/** Ruangan lain melihat siapa yang sedang di dokter, tidak pernah catatan atau resepnya. */
 function ExamOverview({ rows }: { rows: ExamRow[] }) {
   return (
     <>
@@ -455,7 +455,7 @@ function ExamForm({
     items: sending.map((item) => ({ ...item })),
     ...extra,
   });
-  // A second referral is possible once the first result is back.
+  // Rujukan kedua bisa dibuat setelah hasil yang pertama kembali.
   const canRefer = row.state === 'serving' || row.state === 'review';
   const status =
     row.state === 'serving'
@@ -478,7 +478,7 @@ function ExamForm({
         subtitle="Catat hasil pemeriksaan, tentukan tindak lanjut, dan tulis resep pasien."
         aside={switcher}
       />
-      {/* Frame 31 has no steps bar; the card keeps its place below the atmosphere. */}
+      {/* Frame 31 tidak punya bar tahapan; kartu tetap di posisinya di bawah aksen latar. */}
       <PatientCard number={row.number} name={row.name} detail={detailOf(row)} status={status} />
       {error && (
         <Notice tone="warning" role="alert">
@@ -1268,7 +1268,7 @@ export function PharmacyDetail({
   const [checks, setChecks] = useState<string[]>(order.checks);
   const [returning, setReturning] = useState(false);
   const [reason, setReason] = useState('');
-  // A new step brings a new checklist; keep it in step with the server.
+  // Langkah baru membawa checklist baru; samakan dengan data server.
   const step = order.status;
   const [seen, setSeen] = useState(step);
   if (seen !== step) {
@@ -1404,7 +1404,7 @@ export function PharmacyDetail({
               ))}
             </fieldset>
           ) : null}
-          {/* Frame 36 warns in amber: hand over only once the patient is at the counter. */}
+          {/* Frame 36 memberi peringatan kuning: serahkan obat hanya bila pasien sudah di loket. */}
           <div className={`cl-next${order.status === 'ready' ? ' warm' : ''}`}>
             <strong>
               {

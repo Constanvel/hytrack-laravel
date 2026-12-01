@@ -1,4 +1,4 @@
-// Entry for /prototipe: the real screens, answered by an in-browser mock instead of Laravel.
+// Entry untuk /prototipe: layar asli, dijawab oleh tiruan di browser, bukan oleh Laravel.
 import './styles';
 import type { Page } from '@inertiajs/core';
 import { createInertiaApp, http } from '@inertiajs/react';
@@ -22,7 +22,7 @@ function save(next: State) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(next));
   } catch {
-    // private window: the prototype still works, it just forgets on reload
+    // jendela privat: prototipe tetap berfungsi, hanya lupa saat dimuat ulang
   }
 }
 
@@ -63,7 +63,7 @@ http.setClient({
   },
 });
 
-// Hya calls fetch('/hya') directly rather than going through Inertia.
+// Hya memanggil fetch('/hya') langsung, tidak lewat Inertia.
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
@@ -74,7 +74,7 @@ window.fetch = async (input, init) => {
   });
 };
 
-// The management CSV is a plain download link; hand over the recorded file instead.
+// CSV manajemen adalah tautan unduhan biasa; berikan file hasil rekaman sebagai gantinya.
 document.addEventListener(
   'click',
   (event) => {

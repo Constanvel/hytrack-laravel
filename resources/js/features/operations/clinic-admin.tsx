@@ -14,10 +14,10 @@ export interface ClinicRow {
   queues: number;
 }
 
-/** CRUD for the polyclinics master table. Every change is validated and saved by the server. */
+/** CRUD tabel master poliklinik. Setiap perubahan divalidasi dan disimpan oleh server. */
 export function ClinicAdmin({ clinics }: { clinics: ClinicRow[] }) {
   const [editingId, setEditingId] = useState<number | null>(null);
-  // Looked up each time, so the form closes once its clinic is deleted.
+  // Dicari ulang setiap kali, jadi formulir tertutup begitu poliklinik itu dihapus.
   const editing = clinics.find((clinic) => clinic.id === editingId);
   const [removing, setRemoving] = useState<ClinicRow | null>(null);
   const { flash } = usePage();

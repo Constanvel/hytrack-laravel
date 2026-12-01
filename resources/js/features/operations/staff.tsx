@@ -61,13 +61,13 @@ interface StaffProps {
   checkInDesk: string;
   clinicAdmin: ClinicRow[];
 }
-/** Where each room starts (Figma 47:2 frames 31, 33, 34). */
+/** Halaman awal setiap ruangan (Figma 47:2 frame 31, 33, 34). */
 const HOME = { desk: 'Antrean poli', doctor: EXAM, support: SUPPORT, pharmacy: 'Farmasi' };
 
 /** Figma 43:2 frame 11: six patients per page. */
 const PAGE = 6;
 
-/** "A-027 check-in dikonfirmasi oleh Dina" from a history row. */
+/** "A-027 check-in dikonfirmasi oleh Dina" dari satu baris riwayat. */
 const sentence = (row: Activity) =>
   `${row.time} · ${row.patient.split(' · ')[1]} ${row.activity.charAt(0).toLowerCase()}${row.activity.slice(1)}${row.staff ? ` oleh ${row.staff}` : ''}`;
 
@@ -357,7 +357,7 @@ export function Staff({
                         ? `${current.minutes ?? 0} mnt · ${current.confirmed ? 'sudah dikonfirmasi dokter' : 'menunggu konfirmasi dokter'}`
                         : 'Panggil pasien berikutnya'}
                     </p>
-                    {/* Figma 47:2 frame 11: only the doctor confirms; the desk opens that screen. */}
+                    {/* Figma 47:2 frame 11: hanya dokter yang mengonfirmasi; meja petugas membuka layar itu. */}
                     <button
                       className="button white"
                       disabled={!current}

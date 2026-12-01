@@ -22,8 +22,8 @@ import { CheckIn, Visit } from '@/features/patient/visit';
 import './types';
 
 /**
- * Component names used by Laravel (Inertia::render / Route::inertia in routes/web.php).
- * This replaces the catch-all route switch of the previous Next.js app.
+ * Nama komponen yang dipakai Laravel (Inertia::render / Route::inertia di routes/web.php).
+ * Ini menggantikan switch route catch-all milik aplikasi Next.js sebelumnya.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const pages: Record<string, ComponentType<any>> = {

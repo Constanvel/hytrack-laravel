@@ -1,6 +1,6 @@
-/* Dokter & jadwal (Figma 22:2). Values follow the 412px frame; line heights are Figma's
-   pixel-snapped text boxes (font size × 1.4, rounded). The frame's colours are slightly
-   different from the app tokens, so the page redefines them. */
+/* Dokter & jadwal (Figma 22:2). Nilai mengikuti frame 412px; tinggi baris memakai kotak teks
+   Figma yang dibulatkan ke piksel (ukuran font × 1.4, dibulatkan). Warna frame ini sedikit
+   berbeda dari token aplikasi, jadi halaman ini mendefinisikannya ulang. */
 .schedule-shell {
   --text: #173d3b;
   --muted: #5c706c;
@@ -26,7 +26,7 @@
   line-height: 18px;
 }
 
-/* Month navigation, the dates of that month and the hint. */
+/* Navigasi bulan, tanggal di bulan itu, dan petunjuknya. */
 .date-section {
   display: flex;
   flex-direction: column;
@@ -53,8 +53,8 @@
   font-size: 24px;
   line-height: 30px;
 }
-/* Month and button share the row like in the frame (the month takes the free space); with
-   larger text or a narrow screen the button takes its own line instead of the month being cut. */
+/* Bulan dan tombol berbagi baris seperti di frame (bulan mengisi ruang kosong); dengan teks lebih
+   besar atau layar sempit, tombol pindah ke baris sendiri agar nama bulan tidak terpotong. */
 .date-month {
   flex: 999 1 auto;
   text-align: center;
@@ -74,7 +74,7 @@
   font-size: 12px;
   line-height: 18px;
 }
-/* Only there for its picker, which opens over the button. */
+/* Hanya ada untuk pemilih tanggalnya, yang terbuka di atas tombol. */
 .date-calendar input {
   position: absolute;
   inset: 0;
@@ -97,8 +97,8 @@
     padding-bottom: 6px;
   }
 }
-/* Three dates fill the column; the rest of the month scrolls sideways. A date never goes
-   narrower than its text, so larger text widens every date instead of wrapping one. */
+/* Tiga tanggal mengisi kolom; sisa tanggal di bulan itu digulir ke samping. Tanggal tidak pernah
+   lebih sempit dari teksnya, jadi teks yang lebih besar melebarkan semua tanggal, bukan memotong satu. */
 .date-strip button {
   flex: 0 0 calc((100% - 24px) / 3);
   min-width: max-content;
@@ -134,13 +134,13 @@
   line-height: 18px;
 }
 
-/* Doctors: the selected one in full, the others as a single line. */
+/* Dokter: yang dipilih tampil lengkap, yang lain satu baris saja. */
 .doctor-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-/* Figma 43:2 frame 03: marked cards; the chosen one has a 2px teal border. */
+/* Figma 43:2 frame 03: kartu bertanda; yang dipilih punya border teal 2px. */
 .doctor-option {
   position: relative;
   width: 100%;

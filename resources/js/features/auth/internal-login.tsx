@@ -18,7 +18,7 @@ const ROLES: { value: Role; label: string; detail: string; icon: string }[] = [
     icon: '/assets/role-manager.svg',
   },
 ];
-// Prototype mode sample accounts, moved here from the patient sign-in.
+// Akun contoh mode prototipe, dipindahkan ke sini dari login pasien.
 const PROTOTYPE_ROLES = [
   ['Petugas', 'dina', 'staff'],
   ['Manajemen', 'manajer', 'manager'],
@@ -30,9 +30,9 @@ const BENEFITS = [
 ];
 
 /**
- * Figma 47:2 "Login · Petugas dan Manajemen" (47:2345). The chosen role must match the
- * account (AuthController::storeInternal). There is no self-service reset: accounts are
- * issued and reset by the hospital's administrator.
+ * Figma 47:2 "Login · Petugas dan Manajemen" (47:2345). Role yang dipilih harus sesuai dengan
+ * akun (AuthController::storeInternal). Tidak ada reset mandiri: akun diterbitkan dan direset
+ * oleh administrator rumah sakit.
  */
 export function InternalLogin({
   demoAccounts,
@@ -166,7 +166,7 @@ export function InternalLogin({
           </form>
         </div>
         <p className="internal-foot">Gunakan akun Anda sendiri dan jaga kerahasiaan kata sandi.</p>
-        {/* Prototype mode (/prototipe): sample staff and manager accounts, no password checked. */}
+        {/* Mode prototipe (/prototipe): akun contoh petugas dan manajer, kata sandi tidak diperiksa. */}
         <div className="auth-prototype">
           <label className="auth-switch-toggle">
             <input

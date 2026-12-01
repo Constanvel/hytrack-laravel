@@ -33,7 +33,7 @@ export const guideSteps = {
 export type GuideStep = keyof typeof guideSteps;
 const order = Object.keys(guideSteps) as GuideStep[];
 
-// Guide preferences only; never touches the demo visit state.
+// Hanya preferensi panduan; tidak pernah menyentuh status kunjungan demo.
 type Prefs = { off: boolean; seen: GuideStep[] };
 const KEY = 'hytrack-guide';
 const hidden: Prefs = { off: true, seen: [] };

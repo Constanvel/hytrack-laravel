@@ -1,5 +1,5 @@
-/* Data pasien, tambah/ubah data pasien and Akun (Figma 27:61, 27:110, 27:179, 27:248).
-   Like the schedule screen, these frames use Inter and slightly different colours. */
+/* Data pasien, tambah/ubah data pasien, dan Akun (Figma 27:61, 27:110, 27:179, 27:248).
+   Seperti layar jadwal, frame ini memakai font Inter dan warna yang sedikit berbeda. */
 .inter-shell {
   --text: #173d3b;
   --muted: #5c706c;
@@ -59,7 +59,7 @@
   background: var(--pale);
 }
 
-/* Heading block at the top of the page. */
+/* Blok judul di atas halaman. */
 .lead {
   display: flex;
   flex-direction: column;
@@ -80,7 +80,7 @@
   font-weight: 500;
   line-height: 18px;
 }
-/* Figma 43:2 frames 13–15: mint note with its own border. */
+/* Figma 43:2 frame 13–15: catatan mint dengan border sendiri. */
 .tip-card {
   display: flex;
   flex-direction: column;
@@ -96,7 +96,7 @@
   font-weight: 600;
   line-height: 20px;
 }
-/* Figma's #5c706c on this mint is 4.4:1; the app's own muted tone reaches WCAG AA (4.75:1). */
+/* Warna Figma #5c706c hanya 4.4:1 di mint ini; warna muted aplikasi mencapai WCAG AA (4.75:1). */
 .tip-card p {
   color: #566c65;
   font-size: 13px;
@@ -108,7 +108,7 @@
   gap: 24px;
   padding-bottom: 24px;
 }
-/* Figma 43:2 frame 13: the card has the short teal marker on its left edge. */
+/* Figma 43:2 frame 13: kartu punya penanda teal pendek di tepi kirinya. */
 .patient-card {
   position: relative;
   display: flex;
@@ -188,7 +188,7 @@
   border-radius: 10px;
 }
 
-/* Tambah / ubah data pasien. No navigation: the actions end the form. */
+/* Tambah / ubah data pasien. Tanpa navigasi: tombol aksi mengakhiri formulir. */
 .form-shell {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -203,8 +203,8 @@
 .patient-form .lead {
   gap: 6px;
 }
-/* Figma 43:2 frames 14–15: each group sits on a white card 10px wider than its fields on every
-   side; the negative margin keeps the fields on the page gutter and 24px apart. */
+/* Figma 43:2 frame 14–15: setiap kelompok berada di kartu putih yang 10px lebih lebar dari kolomnya
+   di setiap sisi; margin negatif menjaga kolom tetap di gutter halaman dan berjarak 24px. */
 .patient-form fieldset {
   display: flex;
   flex-direction: column;
@@ -217,7 +217,7 @@
   background: #fff;
   box-shadow: 0 5px 14px rgba(23, 78, 64, 0.04);
 }
-/* A floated legend is laid out like the other fields, so the gap applies to it too. */
+/* Legend yang melayang diatur seperti kolom lain, jadi jaraknya ikut berlaku. */
 .patient-form legend {
   float: left;
   width: 100%;
@@ -317,7 +317,7 @@
 .account-shell .page-content {
   padding-top: 12px;
 }
-/* Figma 43:2 frame 16: pale mint card with the teal marker. */
+/* Figma 43:2 frame 16: kartu mint pucat dengan penanda teal. */
 .account-card {
   position: relative;
   display: flex;
@@ -383,7 +383,7 @@
 .account-menu .button.logout:hover {
   background: #f3e0d6;
 }
-/* Asisten Hya (Figma 43:2 frame 16): 142px card, 40px under the menu. */
+/* Asisten Hya (Figma 43:2 frame 16): kartu 142px, 40px di bawah menu. */
 .account-shell .hya-help.large {
   min-height: 142px;
   margin-top: 16px;
@@ -418,8 +418,8 @@
   }
 }
 
-/* Hapus data pasien: the trigger under a family record; the confirmation is delete-dialog.css. */
-/* Figma 43:2 frame 13: a pale red button under "Ubah data pasien". */
+/* Hapus data pasien: tombol pemicu di bawah data keluarga; dialog konfirmasinya ada di delete-dialog.css. */
+/* Figma 43:2 frame 13: tombol merah pucat di bawah "Ubah data pasien". */
 .patient-card .text-button.danger {
   min-height: 52px;
   margin-top: -4px;

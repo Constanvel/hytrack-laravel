@@ -1,4 +1,4 @@
-// Inter throughout, as in the Figma 31:2 frames.
+// Font Inter di semua bagian, seperti di frame Figma 31:2.
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';

@@ -23,7 +23,7 @@
     .splash :where(p) {
         margin: 0;
     }
-    /* The storyboard's slanted band: light blue on the way in, teal on the way out. */
+    /* Pita miring dari storyboard: biru muda saat masuk, teal saat keluar. */
     .splash-sweep {
         position: absolute;
         top: 0;
@@ -47,10 +47,10 @@
         flex-direction: column;
         align-items: center;
     }
-    /* Mark + wordmark. The wordmark box has a fixed width, so the lockup never shifts when Inter
-       replaces the fallback font, and --shift (half of gap + wordmark) centres the mark alone. */
-    /* Figma 43:2 (45:33862, 45:34048) sets the wordmark at x 158 of 412, so the lockup sits
-       0.3em left of centre; the tagline and loader stay centred. */
+    /* Logo + tulisan nama. Kotak tulisan nama punya lebar tetap, jadi susunannya tidak bergeser saat
+       font Inter menggantikan font cadangan, dan --shift (setengah dari gap + tulisan nama) menengahkan logo saja. */
+    /* Figma 43:2 (45:33862, 45:34048) meletakkan tulisan nama di x 158 dari 412, jadi susunannya
+       0.3em di kiri tengah; tagline dan loader tetap di tengah. */
     .splash-lockup {
         --shift: 1.96em;
         position: relative;
@@ -60,7 +60,7 @@
         gap: 0.12em;
         font-size: min(45px, 10.9vw);
     }
-    /* Above the wordmark, which comes out from behind it. */
+    /* Di atas tulisan nama, yang muncul dari belakangnya. */
     .splash-mark {
         position: relative;
         z-index: 1;
@@ -83,7 +83,7 @@
         transform-box: view-box;
         transform-origin: 83.9px 12.4px;
     }
-    /* The clock keeps time while the app loads: the minute hand turns, the hour hand creeps. */
+    /* Jam tetap berjalan selama aplikasi dimuat: jarum menit berputar, jarum jam bergerak perlahan. */
     .splash-minute {
         transform: rotate(70deg);
         animation: splash-minute 2.4s linear 0.3s infinite;
@@ -104,7 +104,7 @@
     }
     .splash-tagline {
         margin-top: 37px;
-        /* Letter spacing trails the last letter; the same on the left keeps it centred. */
+        /* Jarak huruf menambah ruang setelah huruf terakhir; jarak yang sama di kiri menjaganya tetap di tengah. */
         padding-left: 0.23em;
         color: #47736d;
         font-size: 10px;
@@ -131,8 +131,8 @@
         border-radius: 1.5px;
         background: #d2e7e1;
     }
-    /* --p is the real progress, set by splash.ts: 0.1 with this HTML, 0.6 once the bundle
-       runs, 1 when the first page has rendered. */
+    /* --p adalah progres sebenarnya, diatur oleh splash.ts: 0.1 dengan HTML ini, 0.6 saat bundle
+       berjalan, 1 saat halaman pertama selesai dirender. */
     .splash-bar i {
         display: block;
         height: 100%;
@@ -151,7 +151,7 @@
             transform: translateX(-104.8vh);
         }
     }
-    /* Appears centred and a little larger (Figma 02), then moves aside for the wordmark (03). */
+    /* Muncul di tengah dan sedikit lebih besar (Figma 02), lalu bergeser untuk memberi tempat tulisan nama (03). */
     @keyframes splash-mark {
         0% {
             opacity: 0;
@@ -187,7 +187,7 @@
             transform: rotate(121deg);
         }
     }
-    /* The finished frame, still; splash.ts removes it without the sweep. */
+    /* Frame akhir, diam; splash.ts menghapusnya tanpa animasi sapuan. */
     @media (prefers-reduced-motion: reduce) {
         .splash *,
         .splash-hands line {
