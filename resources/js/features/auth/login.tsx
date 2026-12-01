@@ -3,8 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { Notice } from '@/components/ui';
 import { ACCOUNT_HELP, AuthInput, AuthPage, PasswordInput } from './auth-form';
 
-// Prototype mode (/prototipe) signs in as one of these sample accounts; no password is checked.
-// Staff and manager samples are on /masuk/internal, like the real accounts.
+// Mode prototipe (/prototipe) masuk sebagai salah satu akun contoh ini; kata sandi tidak diperiksa.
+// Akun contoh petugas dan manajer ada di /masuk/internal, sama seperti akun sungguhan.
 const PROTOTYPE_ROLES = [
   ['Pasien', '0812-5550-0842'],
   ['Pendamping', '0812-5550-0843'],
@@ -33,7 +33,7 @@ export function Login({
   demoAccounts: string | null;
   prototype?: boolean;
 }) {
-  // "Masuk sebagai" decides where a patient account lands: its own visit or the companion view.
+  // "Masuk sebagai" menentukan tujuan akun pasien: kunjungannya sendiri atau tampilan pendamping.
   const form = useForm<{ username: string; password: string; as: Role }>({
     username: '',
     password: '',
@@ -79,7 +79,7 @@ export function Login({
           </div>
         </fieldset>
         <div className="auth-fields">
-          {/* Patients type their phone number; staff and managers still use their username. */}
+          {/* Pasien mengetik nomor ponsel; petugas dan manajer tetap memakai username. */}
           <AuthInput
             label="Nomor ponsel"
             name="username"

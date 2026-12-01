@@ -13,8 +13,8 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
- * Family Companion. Patient side: invite, list, revoke. Companion side: accept with an
- * account, then follow each patient's visit until it ends.
+ * Fitur Pendamping Keluarga. Sisi pasien: mengundang, melihat daftar, mencabut akses. Sisi
+ * pendamping: menerima undangan dengan akun sendiri, lalu memantau kunjungan pasien sampai selesai.
  */
 class CompanionController extends Controller
 {
@@ -33,7 +33,7 @@ class CompanionController extends Controller
     {
         [, $token] = $this->invitations->invite($this->invitations->visitOf($request->user()->patient));
 
-        // Only the hash is stored, so this is the single time the link can be shown.
+        // Yang disimpan hanya hash-nya, jadi ini satu-satunya kesempatan tautan ditampilkan.
         Inertia::flash([
             'status' => 'Undangan pendamping dibuat.',
             'shareLink' => $this->invitations->link($token),
@@ -51,8 +51,8 @@ class CompanionController extends Controller
     }
 
     /**
-     * The invitation link. Guests are asked to sign in first and come back here; unknown,
-     * used, revoked and expired links all look the same.
+     * Tautan undangan. Tamu diminta login dulu lalu kembali ke sini; tautan yang tidak dikenal,
+     * sudah dipakai, dicabut, atau kedaluwarsa semuanya terlihat sama.
      */
     public function show(Request $request, string $token): HttpResponse
     {
@@ -91,7 +91,7 @@ class CompanionController extends Controller
     public function monitor(Request $request, int $share): Response
     {
         $share = $this->invitations->followed($request->user(), $share);
-        // Once the visit ends or the patient revokes access, the page says so instead of 404.
+        // Setelah kunjungan selesai atau pasien mencabut akses, halaman menjelaskannya, bukan 404.
         $live = $share->currentStatus() === InvitationStatus::Accepted;
 
         return Inertia::render('CompanionDashboard', [

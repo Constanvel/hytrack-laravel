@@ -16,9 +16,9 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Sign-up step 2/3 (Figma "Kode OTP"): the account is created only after the phone number is
- * confirmed with a 6-digit code. The pending sign-up lives in the cache under a random token,
- * shared by the web session and the Android API; the password is kept hashed, the code too.
+ * Pendaftaran langkah 2/3 (Figma "Kode OTP"): akun baru dibuat setelah nomor ponsel dikonfirmasi
+ * dengan kode 6 digit. Pendaftaran yang tertunda disimpan di cache dengan token acak, dipakai
+ * bersama sesi web dan API Android; kata sandi disimpan dalam bentuk hash, begitu juga kodenya.
  */
 class SignupVerification
 {
@@ -28,12 +28,12 @@ class SignupVerification
 
     public const MAX_ATTEMPTS = 5;
 
-    /** WhatsAppOtp or LoggedOtp; this class never needs to know which (see AppServiceProvider). */
+    /** WhatsAppOtp atau LoggedOtp; class ini tidak perlu tahu yang mana (lihat AppServiceProvider). */
     public function __construct(private readonly OtpChannel $channel) {}
 
     /**
-     * Step 1/3: the sign-up form. Self sign-up creates a patient account; staff and manager
-     * accounts stay hospital-issued.
+     * Langkah 1/3: formulir pendaftaran. Pendaftaran mandiri membuat akun pasien; akun petugas
+     * dan manajer tetap diterbitkan rumah sakit.
      *
      * @return array{name: string, phone: string, password: string}
      */
@@ -61,19 +61,19 @@ class SignupVerification
     }
 
     /**
-     * Step 3/3: users + patients in one transaction, never an account without a profile.
+     * Langkah 3/3: users + patients dalam satu transaksi, tidak pernah ada akun tanpa profil.
      *
      * @param  array{name: string, phone: string, password_hash: string}  $verified
      */
     public function createAccount(array $verified): User
     {
-        // The number may have been taken while the code was on its way.
+        // Nomornya bisa saja sudah dipakai orang lain selama kode masih dalam perjalanan.
         $this->ensureFree($verified['phone']);
         try {
             return DB::transaction(function () use ($verified) {
                 $user = User::create([
                     'username' => $verified['phone'],
-                    'password_hash' => $verified['password_hash'], // already hashed: the cast keeps it
+                    'password_hash' => $verified['password_hash'], // sudah dalam bentuk hash: cast di model tidak meng-hash ulang
                     'role' => UserRole::Patient,
                 ]);
                 Patient::create([
@@ -85,7 +85,7 @@ class SignupVerification
                 return $user;
             });
         } catch (UniqueConstraintViolationException) {
-            // Two sign-ups with the same number at the same moment: users.username is unique.
+            // Dua pendaftaran dengan nomor sama di waktu yang sama: users.username bersifat unik.
             throw ValidationException::withMessages(['phone' => 'Nomor ponsel sudah terdaftar. Silakan masuk.']);
         }
     }
@@ -120,7 +120,7 @@ class SignupVerification
     }
 
     /**
-     * Checks the code and, when right, ends the pending sign-up.
+     * Memeriksa kode dan, bila benar, mengakhiri pendaftaran yang tertunda.
      *
      * @return array{name: string, phone: string, password_hash: string}
      */
@@ -143,7 +143,7 @@ class SignupVerification
         return ['name' => $pending['name'], 'phone' => $pending['phone'], 'password_hash' => $pending['password_hash']];
     }
 
-    /** What the OTP screen shows: masked number, seconds until resend, and the demo code. */
+    /** Isi layar OTP: nomor yang disamarkan, detik sampai boleh kirim ulang, dan kode demo. */
     public function screen(string $token): array
     {
         $pending = $this->pending($token);
@@ -153,7 +153,7 @@ class SignupVerification
             'resendIn' => max(0, $pending['resend_at'] - now()->timestamp),
             'expiresIn' => max(0, $pending['expires_at'] - now()->timestamp),
             'channel' => $this->channel->name(),
-            // No SMS gateway yet: demo mode shows the code on screen so the flow can be tried.
+            // Belum ada gateway SMS: mode demo menampilkan kode di layar agar alurnya bisa dicoba.
             'demoCode' => config('hytrack.demo_controls') ? $pending['demo_code'] ?? null : null,
         ];
     }
@@ -163,7 +163,7 @@ class SignupVerification
         return $token !== null && $this->cache()->has($this->key($token));
     }
 
-    /** "+62 812 •••• 7890", as on the OTP and success screens. */
+    /** "+62 812 •••• 7890", seperti di layar OTP dan layar sukses. */
     public static function mask(string $phone): string
     {
         $digits = Patient::normalizePhone($phone);
@@ -171,11 +171,11 @@ class SignupVerification
         return '+62 '.substr($digits, 2, 3).' •••• '.substr($digits, -4);
     }
 
-    /** Errors land on $field: "phone" on the sign-up form, "code" on the OTP screen. */
+    /** Error ditempelkan pada $field: "phone" di formulir pendaftaran, "code" di layar OTP. */
     private function send(string $token, array $pending, string $field): void
     {
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        // One call whatever the channel: WhatsAppOtp sends a message, LoggedOtp writes the log.
+        // Satu pemanggilan apa pun kanalnya (polymorphism): WhatsAppOtp mengirim pesan, LoggedOtp menulis log.
         $this->channel->deliver($pending['phone'], $code, $field);
         $pending = array_merge($pending, [
             'code_hash' => $this->hash($token, $code),

@@ -8,7 +8,7 @@ use App\Support\CheckInTicket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Android app: staff QR scanner, same two steps as the web dashboard. */
+/** Aplikasi Android: pemindai QR petugas, dua langkah yang sama dengan dasbor web. */
 class StaffController extends Controller
 {
     public function scan(Request $request): JsonResponse

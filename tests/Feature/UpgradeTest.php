@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-/** hytrack:upgrade, which Vercel runs on each new instance instead of a manual migrate. */
+/** hytrack:upgrade, yang dijalankan Vercel di setiap instance baru sebagai pengganti migrate manual. */
 class UpgradeTest extends TestCase
 {
     use RefreshDatabase;
@@ -33,7 +33,7 @@ class UpgradeTest extends TestCase
     {
         $rina = $this->rina();
         User::create(['username' => 'dina', 'password_hash' => Hash::make('x'), 'role' => UserRole::Staff]);
-        // Somebody already holds "rani": that account must stay as it is.
+        // Seseorang sudah memakai "rani": akun itu harus tetap seperti semula.
         $rani = User::create(['username' => 'rani', 'password_hash' => 'kept', 'role' => UserRole::Patient]);
 
         $this->artisan('hytrack:upgrade')->assertSuccessful();

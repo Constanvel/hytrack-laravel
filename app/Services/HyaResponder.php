@@ -8,10 +8,10 @@ use App\Models\Queue;
 use App\Support\HospitalTime;
 
 /**
- * Hya, the patient's chat assistant. Medical questions are refused here, before any AI.
- * With Gemini configured, Hya answers free questions from facts Laravel reads from the
- * database (so numbers, rooms and times are never invented); when Gemini is off or
- * fails, the fixed rules below answer the common questions.
+ * Hya, asisten chat pasien. Pertanyaan medis ditolak di sini, sebelum sampai ke AI.
+ * Bila Gemini dikonfigurasi, Hya menjawab pertanyaan bebas dari fakta yang dibaca Laravel dari
+ * database (jadi nomor, ruangan, dan jam tidak pernah dikarang); bila Gemini mati atau gagal,
+ * aturan tetap di bawah ini menjawab pertanyaan yang umum.
  */
 class HyaResponder
 {
@@ -40,7 +40,7 @@ class HyaResponder
     }
 
     /**
-     * Everything Gemini may use. No patient name, phone, NIK or check-in code.
+     * Semua fakta yang boleh dipakai Gemini. Tanpa nama pasien, ponsel, NIK, atau kode check-in.
      *
      * @return list<string>
      */
@@ -87,10 +87,10 @@ class HyaResponder
         return $facts;
     }
 
-    /** Fixed answers for the common questions, used when Gemini is off or fails. */
+    /** Jawaban tetap untuk pertanyaan umum, dipakai saat Gemini mati atau gagal. */
     private function rules(string $question, ?Queue $queue): string
     {
-        // "Where is the pharmacy?" names a place: answer with that place, whatever the visit status.
+        // "Farmasi di mana?" menyebut tempat: jawab dengan tempat itu, apa pun status kunjungannya.
         if ($place = $this->askedPlace($question)) {
             return $place;
         }
@@ -134,7 +134,7 @@ class HyaResponder
         return 'Hya dapat membantu informasi antrean, lokasi layanan, dan cara check-in. Pilih topik tersebut atau hubungi petugas rumah sakit untuk bantuan lain.';
     }
 
-    /** The location of the service a "where is …" question names, if it names one. */
+    /** Lokasi layanan yang disebut dalam pertanyaan "di mana …", bila ada. */
     private function askedPlace(string $question): ?string
     {
         if (! preg_match('/di ?mana|ruang|lokasi|arah|letak|lantai/iu', $question)) {

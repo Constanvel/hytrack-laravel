@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A companion invitation for one visit. The patient sends the link; the companion accepts
- * it with their own account, after which access is tied to that account, not the link.
- * Only the SHA-256 hash of the link token is stored.
+ * Undangan pendamping untuk satu kunjungan. Pasien mengirim tautan; pendamping menerimanya
+ * dengan akun sendiri, dan sejak itu akses terikat ke akun tersebut, bukan ke tautannya.
+ * Yang disimpan hanya hash SHA-256 dari token tautan.
  */
 class CompanionShare extends Model
 {
@@ -41,7 +41,7 @@ class CompanionShare extends Model
         return $this->belongsTo(User::class, 'companion_user_id', 'user_id');
     }
 
-    /** Pending or accepted, not past its expiry, and the visit is still going. */
+    /** Menunggu atau diterima, belum kedaluwarsa, dan kunjungannya masih berjalan. */
     public function scopeLive(Builder $query): void
     {
         $query->whereIn('status', InvitationStatus::live())
@@ -49,7 +49,7 @@ class CompanionShare extends Model
             ->whereHas('queue', fn ($queue) => $queue->whereIn('queue_status', QueueStatus::active()));
     }
 
-    /** Stored status, or Expired once the day or the visit is over. Expects queue to be loaded. */
+    /** Status tersimpan, atau Expired bila hari atau kunjungannya sudah selesai. Relasi queue harus sudah dimuat. */
     public function currentStatus(): InvitationStatus
     {
         $live = in_array($this->status->value, InvitationStatus::live(), true);
@@ -64,7 +64,7 @@ class CompanionShare extends Model
         return hash('sha256', $token);
     }
 
-    /** A live, not yet accepted invitation for this link. */
+    /** Undangan untuk tautan ini yang masih berlaku dan belum diterima. */
     public static function findPending(string $token): ?self
     {
         return static::live()->where('status', InvitationStatus::Pending)

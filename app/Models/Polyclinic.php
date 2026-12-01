@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Deleting a polyclinic archives it (soft delete on archived_at): it leaves the lists and
- * booking, but queues and doctors still read it through withTrashed() relations.
+ * Menghapus poliklinik berarti mengarsipkannya (soft delete lewat archived_at): poli hilang dari
+ * daftar dan pemesanan, tetapi antrean dan dokter tetap membacanya lewat relasi withTrashed().
  */
 class Polyclinic extends Model
 {

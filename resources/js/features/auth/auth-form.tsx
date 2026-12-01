@@ -7,7 +7,7 @@ import {
   type Ref,
 } from 'react';
 
-/** Shared frame of the sign-in and sign-up screens (Figma 00a / 00b). */
+/** Bingkai bersama layar login dan daftar (Figma 00a / 00b). */
 export function AuthPage({
   title,
   intro,
@@ -17,7 +17,7 @@ export function AuthPage({
 }: {
   title: string;
   intro: ReactNode;
-  /** Sign-up has more fields, so the design tightens the top padding and section gap. */
+  /** Form daftar punya lebih banyak kolom, jadi desain merapatkan padding atas dan jarak antarbagian. */
   compact?: boolean;
   className?: string;
   children: ReactNode;
@@ -82,7 +82,7 @@ export function PasswordInput(props: Omit<InputProps, 'type' | 'icon' | 'childre
   const [visible, setVisible] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<[number | null, number | null]>(null);
-  // Switching the input type can reset the selection; put the caret back where it was.
+  // Mengganti tipe input bisa mereset seleksi; kembalikan kursor ke posisi semula.
   useLayoutEffect(() => {
     const field = input.current;
     if (field && caret.current && document.activeElement === field)
@@ -96,7 +96,7 @@ export function PasswordInput(props: Omit<InputProps, 'type' | 'icon' | 'childre
         className="auth-eye"
         aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
         aria-pressed={visible}
-        // A pointer press keeps focus (and the caret) in the field; keyboard users still tab here.
+        // Tekanan mouse/sentuhan menjaga fokus (dan kursor) di kolom; pengguna keyboard tetap bisa Tab ke sini.
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           const field = input.current;
@@ -110,6 +110,6 @@ export function PasswordInput(props: Omit<InputProps, 'type' | 'icon' | 'childre
   );
 }
 
-/** There is no self-service reset or public help page yet: account help happens at the hospital. */
+/** Belum ada reset mandiri atau halaman bantuan publik: bantuan akun dilakukan di rumah sakit. */
 export const ACCOUNT_HELP =
   'Hubungi petugas pendaftaran rumah sakit untuk bantuan akun, termasuk mengatur ulang kata sandi.';

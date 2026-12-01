@@ -1,4 +1,4 @@
-/* Petugas — scan QR kedatangan (Figma 27:360). The frame uses Inter. */
+/* Petugas — scan QR kedatangan (Figma 27:360). Frame ini memakai font Inter. */
 .scan-page {
   --scan-text: #173d3b;
   --scan-muted: #5c706c;
@@ -119,7 +119,7 @@
   font-size: 10px;
   font-weight: 600;
 }
-/* Where the QR should be held; the rest of the picture is dimmed. */
+/* Area tempat QR harus diarahkan; bagian gambar lainnya digelapkan. */
 .scan-frame {
   position: absolute;
   top: 62px;

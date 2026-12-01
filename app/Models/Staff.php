@@ -39,9 +39,8 @@ class Staff extends Model
     }
 
     /**
-     * Which room the account works in (Figma 47:2 sidebars: Ruang petugas, dokter,
-     * penunjang, farmasi). A doctor account is linked to its doctor; the other rooms
-     * follow the work unit.
+     * Ruangan tempat akun ini bekerja (sidebar Figma 47:2: Ruang petugas, dokter, penunjang,
+     * farmasi). Akun dokter terhubung ke data dokternya; ruangan lain mengikuti unit kerja.
      */
     public function room(): string
     {

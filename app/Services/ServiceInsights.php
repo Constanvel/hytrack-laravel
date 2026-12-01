@@ -10,9 +10,9 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
- * Service Insights for management: aggregates only, never patient identities.
- * One service date is at most a few hundred tickets, so it is loaded once
- * (with its stages) and aggregated in memory, identically on SQLite and MySQL.
+ * Ringkasan layanan untuk manajemen: hanya angka gabungan, tidak pernah identitas pasien.
+ * Satu tanggal layanan paling banyak beberapa ratus tiket, jadi datanya dimuat sekali
+ * (beserta tahapnya) lalu dihitung di memori, hasilnya sama di SQLite dan MySQL.
  */
 class ServiceInsights
 {
@@ -29,7 +29,7 @@ class ServiceInsights
         $arrived = $queues->whereNotNull('checkin_at');
         $target = config('hytrack.wait_target_minutes');
         $count = fn (QueueStatus ...$statuses) => $queues->whereIn('queue_status', $statuses)->count();
-        // Each stage is a span from one timestamp to the next (Figma 43:2 frame 24).
+        // Setiap tahap adalah rentang dari satu timestamp ke timestamp berikutnya (Figma 43:2 frame 24).
         $stages = collect([
             'Check-in → dokter' => fn (Queue $queue) => [$queue->checkin_at, $queue->journey(JourneyStage::Consultation)?->started_at],
             'Dokter → laboratorium' => fn (Queue $queue) => [$queue->journey(JourneyStage::Laboratory)?->started_at, $queue->journey(JourneyStage::Laboratory)?->completed_at],
@@ -80,7 +80,7 @@ class ServiceInsights
         ];
     }
 
-    /** CSV of the per-clinic table. Aggregates only. */
+    /** CSV tabel per poliklinik. Hanya angka gabungan. */
     public function csv(string $date, ?int $polyclinicId = null): string
     {
         $report = $this->report($date, $polyclinicId);
@@ -101,7 +101,7 @@ class ServiceInsights
         return "\u{FEFF}".implode("\r\n", $lines)."\r\n";
     }
 
-    /** Minutes from check-in until the doctor started, or null if not seen yet. */
+    /** Menit dari check-in sampai dokter mulai memeriksa, atau null bila belum diperiksa. */
     private function doctorWait(Queue $queue): ?float
     {
         return $this->minutes($queue->checkin_at, $queue->journey(JourneyStage::Consultation)?->started_at);

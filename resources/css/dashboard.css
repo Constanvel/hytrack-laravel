@@ -4,7 +4,7 @@
   grid-template-columns: 232px minmax(0, 1fr);
   background: #f3f7f3;
 }
-/* Figma 43:2 desktop frames: gradient rail, wave at its foot. */
+/* Frame desktop Figma 43:2: rel gradasi dengan gelombang di bagian bawahnya. */
 .dashboard-sidebar {
   background:
     url('/assets/wave-sidebar.svg') left bottom / 100% 250px no-repeat,
@@ -148,7 +148,7 @@
   max-width: 1600px;
   margin: 0 auto;
 }
-/* Frame 11: 30px title, 12px to the subtitle, a 37px data pill. */
+/* Frame 11: judul 30px, jarak 12px ke subjudul, pil data 37px. */
 .dashboard-title {
   display: flex;
   align-items: center;
@@ -174,7 +174,7 @@
   font-weight: 600;
   line-height: 1.4;
 }
-/* Frames 21–26: the title sits 4px lower, 8px above its subtitle, beside a 46px pill. */
+/* Frame 21–26: judul 4px lebih rendah, 8px di atas subjudulnya, di samping pil 46px. */
 .dashboard-title.flat {
   align-items: flex-start;
   margin: 4px 0 2px;
@@ -254,7 +254,7 @@
 .queue-filters > p {
   flex: 1;
 }
-/* Frames 21–23: borderless white fields with teal text. */
+/* Frame 21–23: kolom isian putih tanpa border dengan teks teal. */
 .dashboard-filters.flat {
   margin-top: 2px;
 }
@@ -314,7 +314,7 @@
 .stat-grid.four {
   grid-template-columns: repeat(4, 1fr);
 }
-/* Frame 11 metric card: accent bar on the top edge, value beside its detail. */
+/* Kartu metrik frame 11: bar aksen di tepi atas, nilai di samping detailnya. */
 .stat-card {
   position: relative;
   background: white;
@@ -360,7 +360,7 @@
   font-size: 12px;
   line-height: 1.4;
 }
-/* Value above its detail line (Analitik). */
+/* Nilai di atas baris detailnya (Analitik). */
 .stat-card.stacked,
 .four .stat-card {
   grid-template-columns: 1fr;
@@ -382,7 +382,7 @@
 .stat-card.olive {
   --accent: #8aa16c;
 }
-/* Frames 22–23: flat card, 30px value over its detail. */
+/* Frame 22–23: kartu datar, nilai 30px di atas detailnya. */
 .stat-grid.flat {
   margin-top: 4px;
   gap: 16px 23px;
@@ -404,7 +404,7 @@
 .flat .stat-card small {
   margin-top: -1px;
 }
-/* Frame 21: 32px value with its detail to the right, on the value's baseline. */
+/* Frame 21: nilai 32px dengan detail di kanannya, sejajar garis dasar nilai. */
 .flat.split .stat-card {
   grid-template-columns: 80px 1fr;
   align-items: end;
@@ -459,7 +459,7 @@
   width: 220px;
   white-space: pre;
 }
-/* "Cari pasien" reads as text in the header (frame 11) and becomes a field on focus. */
+/* "Cari pasien" tampak seperti teks di header (frame 11) dan menjadi kolom isian saat difokus. */
 .table-header input {
   width: 9em;
   min-width: 0;
@@ -515,7 +515,7 @@ td .text-button {
 .next-row td:last-child {
   border-radius: 0 8px 8px 0;
 }
-/* Figma 43:2 tables: rows on a fixed rhythm with a gap between them. */
+/* Tabel Figma 43:2: baris dengan ritme tetap dan jarak di antaranya. */
 table.grid-table {
   border-collapse: separate;
   border-spacing: 0 14px;
@@ -833,7 +833,7 @@ table.grid-table {
 .follow-up + .dashboard-footnote {
   margin-top: -2px;
 }
-/* Farmasi (frame 22) and Riwayat aktivitas (frame 23): borderless white cards. */
+/* Farmasi (frame 22) dan Riwayat aktivitas (frame 23): kartu putih tanpa border. */
 .pharmacy-columns,
 .activity-log {
   margin-top: 8px;
@@ -1109,7 +1109,7 @@ table.activity-table {
   color: var(--muted);
   cursor: not-allowed;
 }
-/* Frame 12 metric cards: 115px, 30px value over an 11px detail. */
+/* Kartu metrik frame 12: tinggi 115px, nilai 30px di atas detail 11px. */
 .stat-grid.four:not(.flat) .stat-card {
   min-height: 115px;
   padding: 14px;
@@ -1315,7 +1315,7 @@ table.activity-table {
   line-height: 1.4;
   color: var(--primary);
 }
-/* The Figma swatch colour (#bc6748) is 4.06:1 on white, so the label text is darker for AA. */
+/* Warna contoh Figma (#bc6748) hanya 4.06:1 di atas putih, jadi teks labelnya dibuat lebih gelap agar lolos AA. */
 .wait-chart figcaption span:nth-child(2) {
   color: #a14d31;
 }
@@ -1383,7 +1383,7 @@ table.activity-table {
 .attention-panel.idle p:not(.note) {
   color: #3c5450;
 }
-/* Frame 12: per-clinic table and the stage list. */
+/* Frame 12: tabel per poliklinik dan daftar tahap. */
 .clinic-panel {
   min-height: 198px;
   padding: 16px;
@@ -1443,7 +1443,7 @@ table.activity-table {
 .dashboard-footnote.spaced {
   margin-top: 7px;
 }
-/* Frame 24: one card per stage. */
+/* Frame 24: satu kartu per tahap. */
 .stage-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1485,7 +1485,7 @@ table.activity-table {
   font-size: 13px;
   color: var(--muted);
 }
-/* Frame 25: comparison table with share bars, then two cards. */
+/* Frame 25: tabel perbandingan dengan bar persentase, lalu dua kartu. */
 .dashboard .compare-panel,
 .dashboard .report-form,
 .dashboard .report-preview,
@@ -1644,7 +1644,7 @@ table.activity-table {
 .focus-card.warm p {
   color: inherit;
 }
-/* Frame 26: report form, preview and download history. */
+/* Frame 26: formulir laporan, pratinjau, dan riwayat unduhan. */
 .report-layout {
   display: grid;
   grid-template-columns: minmax(300px, 366fr) minmax(0, 754fr);
@@ -2025,7 +2025,7 @@ table.activity-table {
     gap: 8px;
     font-size: 10px;
   }
-  /* Their desktop widths leave the crumb a few letters per line. */
+  /* Lebar desktop-nya hanya menyisakan beberapa huruf per baris untuk breadcrumb. */
   .dashboard-topbar strong {
     width: auto;
     font-size: 10px;
@@ -2109,7 +2109,7 @@ table.activity-table {
     overflow-wrap: anywhere;
   }
 }
-/* Beside its pill or button the title breaks mid-word on a phone, so they stack. */
+/* Di samping pil atau tombolnya, judul terpotong di tengah kata pada ponsel, jadi keduanya ditumpuk. */
 @media (max-width: 479px) {
   .dashboard-title {
     flex-direction: column;
@@ -2117,7 +2117,7 @@ table.activity-table {
   .dashboard-topbar > span:first-child {
     flex-basis: 100%;
   }
-  /* The 180px button pushed the card past the screen. */
+  /* Tombol 180px mendorong kartu melewati lebar layar. */
   .follow-up {
     flex-direction: column;
     align-items: flex-start;
@@ -2299,7 +2299,7 @@ table.activity-table {
   }
 }
 
-/* Data poliklinik: edit and delete side by side in the table. */
+/* Data poliklinik: tombol ubah dan hapus berdampingan di tabel. */
 .row-actions {
   display: flex;
   gap: 12px;

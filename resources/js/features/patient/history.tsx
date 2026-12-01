@@ -9,7 +9,7 @@ interface HistoryItem {
   clinic: string;
   doctor: string;
   date: string;
-  /** "28 Oktober 2026" and the check-in time (else the session start) for the card heading. */
+  /** "28 Oktober 2026" dan jam check-in (atau jam mulai praktik) untuk judul kartu. */
   day: string;
   clock: string;
   time: string;
@@ -19,7 +19,7 @@ interface HistoryItem {
   cancelReason: string | null;
 }
 
-/** Riwayat kunjungan (Figma 31:3): every ticket of this account, read from the database. */
+/** Riwayat kunjungan (Figma 31:3): semua tiket akun ini, dibaca dari database. */
 export function History({ items }: { items: HistoryItem[] }) {
   const { today, auth } = usePage().props;
   const [open, setOpen] = useState<number | null>(null);

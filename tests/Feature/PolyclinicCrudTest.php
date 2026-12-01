@@ -50,10 +50,10 @@ class PolyclinicCrudTest extends TestCase
 
         $this->post('/petugas/poliklinik', ['name' => 'ab'])->assertSessionHasErrors('name');
         $this->post('/petugas/poliklinik', ['name' => $clinic->polyclinic_name])->assertSessionHasErrors('name');
-        // Saving a clinic under its own name is not a duplicate.
+        // Menyimpan poliklinik dengan namanya sendiri bukan duplikat.
         $this->put("/petugas/poliklinik/{$clinic->polyclinic_id}", ['name' => $clinic->polyclinic_name])->assertSessionHasNoErrors();
 
-        // A clinic with doctors can be deleted too; the doctor keeps pointing at it.
+        // Poliklinik yang punya dokter juga bisa dihapus; dokternya tetap menunjuk ke sana.
         $this->delete("/petugas/poliklinik/{$clinic->polyclinic_id}")->assertRedirect();
         $this->assertSoftDeleted($clinic);
         $this->assertSame($clinic->polyclinic_name, $doctor->fresh()->polyclinic->polyclinic_name);
@@ -77,20 +77,20 @@ class PolyclinicCrudTest extends TestCase
         $this->assertModelExists($queue);
         $this->assertSame($clinic->polyclinic_name, $queue->fresh()->polyclinic->polyclinic_name);
 
-        // Gone from the master list and walk-in booking, still on the live dashboard for its ongoing queue.
+        // Hilang dari daftar master dan booking pasien datang langsung, tetapi tetap di dasbor live untuk antrean yang masih berjalan.
         $this->get('/petugas')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('clinicAdmin', [])
             ->where('clinics.0.name', "{$clinic->polyclinic_name} (dihapus)"));
         $this->getJson('/petugas/jadwal?tanggal=2026-11-04')->assertJsonPath('clinics', []);
 
-        // Patients no longer see it, and its doctors take no new bookings.
+        // Pasien tidak lagi melihatnya, dan dokternya tidak menerima booking baru.
         $other = Patient::factory()->create();
         $this->actingAs($other->user)->get('/poliklinik')
             ->assertInertia(fn (AssertableInertia $page) => $page->where('clinics', []));
         $this->post('/kunjungan', ['doctor_id' => $doctor->doctor_id, 'date' => '2026-11-04']);
         $this->assertSame(0, $other->queues()->count());
 
-        // The patient who already had a ticket still sees where to go.
+        // Pasien yang sudah punya tiket tetap tahu harus ke mana.
         $this->actingAs($patient->user)->get('/kunjungan')->assertOk();
     }
 
@@ -122,9 +122,9 @@ class PolyclinicCrudTest extends TestCase
         $this->assertSame(UserRole::Staff, $user->role);
         $this->assertNotSame('sandi-rahasia-123', $user->password_hash);
         $this->assertSame('Rama', $user->staff->full_name);
-        $this->assertSame(0, User::where('role', UserRole::Patient)->count()); // no demo accounts
+        $this->assertSame(0, User::where('role', UserRole::Patient)->count()); // tidak ada akun demo
 
-        // Running it again changes nothing.
+        // Menjalankannya lagi tidak mengubah apa pun.
         $this->artisan('hytrack:setup', ['--staff' => 'petugas.rama'])->assertSuccessful();
         $this->assertSame(3, Polyclinic::count());
         $this->assertSame(1, User::count());
@@ -145,7 +145,7 @@ class PolyclinicCrudTest extends TestCase
         $this->assertSame(UserRole::Manager, $user->role);
         $this->assertSame('Manajemen operasional', $user->staff->work_unit);
 
-        // Not through the patient sign-in, nor as staff; only as Manajemen on /masuk/internal.
+        // Tidak lewat login pasien, tidak juga sebagai petugas; hanya sebagai Manajemen di /masuk/internal.
         $this->post('/masuk', ['username' => 'manajemen.rama', 'password' => 'sandi-manajer-123'])
             ->assertSessionHasErrors(['username' => 'Akun petugas dan manajemen masuk melalui halaman masuk internal.']);
         $this->assertGuest();

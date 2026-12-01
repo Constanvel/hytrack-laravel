@@ -1,5 +1,5 @@
-// Operational end-to-end server: MySQL test database (never hytrack_laravel), demo controls
-// off. Resets and seeds the test database, then serves Laravel with PHP's built-in server.
+// Server end-to-end mode operasional: database tes MySQL (tidak pernah hytrack_laravel), kontrol demo
+// mati. Mereset dan mengisi database tes, lalu menjalankan Laravel dengan server bawaan PHP.
 import { execFileSync, spawn } from 'node:child_process';
 
 const { DB_DATABASE: database, E2E_PORT: port } = process.env;

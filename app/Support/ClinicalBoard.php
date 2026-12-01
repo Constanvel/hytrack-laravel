@@ -15,16 +15,16 @@ use App\Services\QueueService;
 use Carbon\CarbonInterface;
 
 /**
- * Staff dashboard data for Figma 47:2 frames 31–37: the doctor's examination, support
- * services and the prescription the pharmacy works from. What each room receives:
- * - the visit's own doctor: notes, allergy, prescription and the support result;
- * - support staff: the referral, their note and the result file;
- * - pharmacy staff: the confirmed prescription, allergy and the doctor's note to pharmacy;
- * - everyone else: status only. Examination notes never leave the doctor's room.
+ * Data dasbor petugas untuk Figma 47:2 frame 31–37: pemeriksaan dokter, layanan penunjang,
+ * dan resep yang dikerjakan farmasi. Yang diterima setiap ruangan:
+ * - dokter kunjungan itu: catatan, alergi, resep, dan hasil penunjang;
+ * - petugas penunjang: rujukan, catatan mereka, dan file hasil;
+ * - petugas farmasi: resep yang sudah dikonfirmasi, alergi, dan catatan dokter untuk farmasi;
+ * - selain itu: status saja. Catatan pemeriksaan tidak pernah keluar dari ruang dokter.
  */
 class ClinicalBoard
 {
-    /** Checklists the pharmacy ticks before each step (frames 34–36), by current status. */
+    /** Checklist yang dicentang farmasi sebelum tiap langkah (frame 34–36), menurut status saat ini. */
     public const CHECKS = [
         'received' => [
             'identity' => 'Identitas dan nomor resep sesuai',
@@ -45,7 +45,7 @@ class ClinicalBoard
 
     public function __construct(private readonly Staff $viewer, private readonly string $today) {}
 
-    /** @return list<string> keys that must be ticked before the order moves on */
+    /** @return list<string> kunci yang harus dicentang sebelum pesanan maju */
     public static function requiredChecks(PharmacyOrder $order): array
     {
         $status = $order->prescription_status === PrescriptionStatus::Checking ? 'preparing' : $order->prescription_status->value;
@@ -54,8 +54,8 @@ class ClinicalBoard
     }
 
     /**
-     * Pemeriksaan dokter: the doctor's own visits that need a decision today, plus the ones
-     * confirmed today. Other rooms see the visits with a doctor right now, status only.
+     * Pemeriksaan dokter: kunjungan milik dokter itu yang butuh keputusan hari ini, ditambah yang
+     * dikonfirmasi hari ini. Ruangan lain melihat kunjungan yang sedang di dokter, status saja.
      *
      * @return list<array<string, mixed>>
      */
@@ -80,7 +80,7 @@ class ClinicalBoard
     }
 
     /**
-     * Pelayanan penunjang: open referrals of today and the ones finished today.
+     * Pelayanan penunjang: rujukan hari ini yang masih terbuka dan yang selesai hari ini.
      *
      * @return list<array<string, mixed>>
      */
@@ -93,7 +93,7 @@ class ClinicalBoard
             ->orderByRaw("case status when 'processing' then 0 when 'waiting' then 1 else 2 end")
             ->orderBy('requested_at')->get()
             ->map(function (SupportRequest $request) use ($full) {
-                // A doctor sees the details of their own patients only.
+                // Dokter hanya melihat detail pasiennya sendiri.
                 $own = $full && ($this->viewer->room() === Staff::SUPPORT || $request->queue->doctor_id === $this->viewer->doctor_id);
 
                 return [
@@ -124,7 +124,7 @@ class ClinicalBoard
             })->values()->all();
     }
 
-    /** Pharmacy order details for the detail screens (frames 34–37). */
+    /** Detail pesanan farmasi untuk layar detail (frame 34–37). */
     public function prescription(PharmacyOrder $order): array
     {
         $queue = $order->queue;
@@ -224,7 +224,7 @@ class ClinicalBoard
     }
 
     /**
-     * Jejak pelayanan pasien (frame 32): what happened to this visit so far.
+     * Jejak pelayanan pasien (frame 32): apa saja yang sudah terjadi pada kunjungan ini.
      *
      * @return list<array{time: ?string, title: string, detail: ?string}>
      */
@@ -267,7 +267,7 @@ class ClinicalBoard
         };
     }
 
-    /** "•••• 0423": the last four digits of the medical record number. */
+    /** "•••• 0423": empat digit terakhir nomor rekam medis. */
     private function record(Queue $queue): ?string
     {
         $number = preg_replace('/\D/', '', (string) $queue->patient->medical_record_number);
@@ -275,7 +275,7 @@ class ClinicalBoard
         return $number !== '' ? '•••• '.substr($number, -4) : null;
     }
 
-    /** "Ruang A-204 · Gedung A, lantai 2" → "Ruang A-204". */
+    /** "Ruang A-204 · Gedung A, lantai 2" → "Ruang A-204" (nama ruangan saja). */
     private function roomName(?string $room): ?string
     {
         return $room ? explode(' · ', $room)[0] : null;

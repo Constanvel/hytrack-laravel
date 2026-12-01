@@ -6,9 +6,9 @@ use Database\Seeders\ClinicalStaffSeeder;
 use Illuminate\Console\Command;
 
 /**
- * Brings an existing database up to date without touching its data: new migrations, then the
- * clinical room accounts a demo database seeded before them is missing. Vercel runs this on
- * each new instance (HYTRACK_AUTO_MIGRATE), so a deploy needs no manual database step.
+ * Memperbarui database yang sudah ada tanpa menyentuh datanya: menjalankan migrasi baru, lalu
+ * menambah akun ruang klinis yang belum dimiliki database demo lama. Vercel menjalankan perintah
+ * ini di setiap instance baru (HYTRACK_AUTO_MIGRATE), jadi deploy tidak butuh langkah database manual.
  */
 class UpgradeHytrack extends Command
 {

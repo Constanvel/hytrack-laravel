@@ -24,14 +24,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Every change to a visit goes through here, so patients, staff and the demo
- * controls all follow the same rules.
+ * ABSTRACTION (abstraksi): semua perubahan kunjungan lewat class ini, sehingga pasien, petugas,
+ * dan kontrol demo mengikuti aturan yang sama. Controller cukup memanggil satu method (mis.
+ * checkIn()) tanpa perlu tahu soal transaksi, lock, tahap perjalanan, dan notifikasi.
  */
 class QueueService
 {
     public function __construct(private readonly WaitEstimator $estimator) {}
 
-    /** @return list<string> Service dates (Y-m-d) open for booking. */
+    /** @return list<string> Tanggal layanan (Y-m-d) yang bisa dipesan. */
     public function bookingDates(): array
     {
         $today = HospitalTime::now()->startOfDay();
@@ -52,17 +53,17 @@ class QueueService
     }
 
     /**
-     * Issues a ticket. The same rules apply to the patient app and to staff booking a
-     * walk-in patient ($by). $polyclinicId, when given, must be the doctor's polyclinic.
+     * Menerbitkan tiket. Aturannya sama untuk aplikasi pasien dan untuk petugas yang membuatkan
+     * booking pasien datang langsung ($by). $polyclinicId, bila diisi, harus poliklinik dokter itu.
      */
     public function book(Patient $patient, Doctor $doctor, string $date, ?Staff $by = null, ?int $polyclinicId = null): Queue
     {
         $queue = DB::transaction(function () use ($patient, $doctor, $date, $by, $polyclinicId) {
-            // Lock order: patient, then doctor. The patient lock turns a double click (or two
-            // tabs) into two requests in a row, so the second one sees the first ticket.
+            // Urutan lock: pasien, lalu dokter. Lock pasien membuat klik ganda (atau dua tab)
+            // menjadi dua request berurutan, sehingga request kedua melihat tiket pertama.
             Patient::whereKey($patient->patient_id)->lockForUpdate()->firstOrFail();
-            // Serialises bookings per doctor so two patients cannot get the same number or
-            // both take the last slot.
+            // Booking per dokter dibuat bergiliran agar dua pasien tidak mendapat nomor yang sama
+            // atau sama-sama mengambil slot terakhir.
             $doctor = Doctor::whereKey($doctor->doctor_id)->lockForUpdate()->with('polyclinic')->firstOrFail();
 
             if ($polyclinicId !== null && $doctor->polyclinic_id !== $polyclinicId) {
@@ -86,7 +87,7 @@ class QueueService
                 throw new QueueRuleException('Kuota dokter pada tanggal ini sudah penuh.');
             }
 
-            // Cancelled tickets keep their number, so the next number is simply the count + 1.
+            // Tiket batal tetap memegang nomornya, jadi nomor berikutnya cukup jumlah tiket + 1.
             $sequence = Queue::forDoctorOn($doctor->doctor_id, $date)->count() + 1;
             $checkInBy = HospitalTime::at($date, $doctor->schedule_start)
                 ->subMinutes(config('hytrack.check_in_lead_minutes'));
@@ -122,7 +123,7 @@ class QueueService
         return $queue->refresh();
     }
 
-    /** Arrival confirmed by staff ($by), or by the demo simulation (no staff). See Queue::recordCheckIn(). */
+    /** Kedatangan dikonfirmasi petugas ($by), atau oleh simulasi demo (tanpa petugas). Lihat Queue::recordCheckIn(). */
     public function checkIn(Queue $queue, ?Staff $by = null, ?string $method = null): Queue
     {
         $queue = $this->transition($queue, QueueStatus::Waiting, function (Queue $queue) use ($by, $method) {
@@ -136,11 +137,11 @@ class QueueService
         return $queue->refresh();
     }
 
-    /** Call the patient who checked in earliest. Only one patient is served at a time. */
+    /** Memanggil pasien yang paling awal check-in. Hanya satu pasien dilayani dalam satu waktu. */
     public function callNext(Doctor $doctor, string $date, ?Staff $by = null): Queue
     {
         $called = DB::transaction(function () use ($doctor, $date, $by) {
-            // Two desks pressing "Panggil" at once must not call two patients.
+            // Dua meja yang menekan "Panggil" bersamaan tidak boleh memanggil dua pasien.
             Doctor::whereKey($doctor->doctor_id)->lockForUpdate()->firstOrFail();
             $line = Queue::forDoctorOn($doctor->doctor_id, $date);
 
@@ -166,8 +167,8 @@ class QueueService
     }
 
     /**
-     * Staff call one specific checked-in patient from the booking detail, e.g. a patient
-     * given priority. The doctor still serves one patient at a time.
+     * Petugas memanggil satu pasien tertentu yang sudah check-in dari detail booking, mis. pasien
+     * prioritas. Dokter tetap melayani satu pasien dalam satu waktu.
      */
     public function callWaiting(Queue $queue, Staff $by): Queue
     {
@@ -194,7 +195,7 @@ class QueueService
         return $called;
     }
 
-    /** Call one specific waiting patient. Staff use callNext(), which keeps the order. */
+    /** Memanggil satu pasien tertentu yang menunggu. Petugas memakai callNext(), yang menjaga urutan. */
     public function call(Queue $queue, ?Staff $by = null): Queue
     {
         return $this->transition($queue, QueueStatus::Serving, function (Queue $queue) use ($by) {
@@ -215,7 +216,7 @@ class QueueService
         });
     }
 
-    /** "Tidak hadir", only when Queue::recordNoShow() allows it. */
+    /** "Tidak hadir", hanya bila Queue::recordNoShow() mengizinkan. */
     public function markNoShow(Queue $queue, ?Staff $by = null): Queue
     {
         $queue = $this->transition($queue, QueueStatus::NoShow, function (Queue $queue) use ($by) {
@@ -241,7 +242,7 @@ class QueueService
             $this->notify($queue, 'laboratory', 'Pemeriksaan dokter selesai. Selanjutnya ke laboratorium.', config('hytrack.rooms.laboratory'));
         });
 
-        // The finished consultation changes the day's average, so everyone's estimate moves.
+        // Pemeriksaan yang selesai mengubah rata-rata hari ini, jadi estimasi semua pasien ikut bergeser.
         $this->estimator->refresh($queue->doctor_id, $queue->service_date);
 
         return $queue;
@@ -265,8 +266,8 @@ class QueueService
     }
 
     /**
-     * Move a prescription one step forward (Figma 47:2 frames 34–37): verify and start,
-     * ready for pickup, handed over. Handing over the medicine completes the visit.
+     * Memajukan resep satu langkah (Figma 47:2 frame 34–37): verifikasi dan mulai, siap diambil,
+     * diserahkan. Penyerahan obat sekaligus menyelesaikan kunjungan.
      */
     public function advancePharmacy(PharmacyOrder $order, ?Staff $by = null): PharmacyOrder
     {
@@ -304,7 +305,7 @@ class QueueService
         });
     }
 
-    /** "Simpan proses": the ticked checklist items, kept until the status moves on. */
+    /** "Simpan proses": butir checklist yang dicentang, disimpan sampai status berpindah. */
     public function savePharmacyChecks(PharmacyOrder $order, Staff $by, array $checks): PharmacyOrder
     {
         return DB::transaction(function () use ($order, $by, $checks) {
@@ -319,7 +320,7 @@ class QueueService
         });
     }
 
-    /** "Panggil pasien F-018": only once the medicine is ready. */
+    /** "Panggil pasien F-018": hanya setelah obat siap. */
     public function callPickup(PharmacyOrder $order, Staff $by): PharmacyOrder
     {
         return DB::transaction(function () use ($order, $by) {
@@ -336,8 +337,8 @@ class QueueService
     }
 
     /**
-     * "Kembalikan ke dokter" (frame 34): before preparation starts, the pharmacy sends the
-     * prescription back with a reason. The doctor's new confirmation reopens the same order.
+     * "Kembalikan ke dokter" (frame 34): sebelum penyiapan dimulai, farmasi mengembalikan resep
+     * dengan alasan. Konfirmasi baru dari dokter membuka kembali pesanan yang sama.
      */
     public function returnPrescription(PharmacyOrder $order, Staff $by, string $reason): PharmacyOrder
     {
@@ -362,8 +363,8 @@ class QueueService
     }
 
     /**
-     * Whether the doctor may still change the examination: not confirmed yet, or confirmed
-     * and sent back by the pharmacy.
+     * Apakah dokter masih boleh mengubah pemeriksaan: belum dikonfirmasi, atau sudah dikonfirmasi
+     * lalu dikembalikan oleh farmasi.
      */
     public function examinationOpen(Queue $queue): bool
     {
@@ -375,8 +376,8 @@ class QueueService
     }
 
     /**
-     * "Simpan draf" (frame 31): notes, allergy and the prescription. Only the visit's own
-     * doctor writes it, and only while the examination is open.
+     * "Simpan draf" (frame 31): catatan, alergi, dan resep. Hanya dokter kunjungan itu yang
+     * menulisnya, dan hanya selama pemeriksaan masih terbuka.
      *
      * @param  array{notes?: ?string, allergy?: ?string, pharmacy_note?: ?string, items?: list<array<string, ?string>>}  $data
      */
@@ -416,8 +417,8 @@ class QueueService
     }
 
     /**
-     * "Buat permintaan penunjang": the doctor refers the patient to laboratory or radiology.
-     * The consultation ends here; the doctor decides again once the result is back.
+     * "Buat permintaan penunjang": dokter merujuk pasien ke laboratorium atau radiologi.
+     * Pemeriksaan berhenti di sini; dokter memutuskan lagi setelah hasilnya kembali.
      */
     public function refer(Queue $queue, Staff $doctor, string $unit, string $test): SupportRequest
     {
@@ -468,7 +469,7 @@ class QueueService
         return $request;
     }
 
-    /** "Simpan status" (frame 33): Menunggu or Diproses, the staff note and the result file. */
+    /** "Simpan status" (frame 33): Menunggu atau Diproses, catatan petugas, dan file hasil. */
     public function updateSupport(SupportRequest $request, Staff $by, SupportStatus $status, ?string $note, ?UploadedFile $file): SupportRequest
     {
         if ($status === SupportStatus::Done) {
@@ -491,8 +492,8 @@ class QueueService
     }
 
     /**
-     * "Konfirmasi selesai & kirim hasil": the result goes back to the referring doctor.
-     * A result document is required; it never becomes a prescription by itself.
+     * "Konfirmasi selesai & kirim hasil": hasil dikirim kembali ke dokter perujuk.
+     * Dokumen hasil wajib ada; hasil tidak pernah otomatis menjadi resep.
      */
     public function completeSupport(SupportRequest $request, Staff $by, ?string $note, ?UploadedFile $file): SupportRequest
     {
@@ -521,9 +522,9 @@ class QueueService
     }
 
     /**
-     * "Konfirmasi & kirim resep" (frames 31–32): the doctor confirms the examination. With
-     * prescription items the visit moves to the pharmacy (a returned prescription is reopened);
-     * without, the visit is finished. Support services must have sent their result first.
+     * "Konfirmasi & kirim resep" (frame 31–32): dokter mengonfirmasi pemeriksaan. Bila ada butir
+     * resep, kunjungan pindah ke farmasi (resep yang dikembalikan dibuka lagi); bila tidak ada,
+     * kunjungan selesai. Layanan penunjang harus sudah mengirim hasilnya lebih dulu.
      */
     public function confirmExamination(Queue $queue, Staff $doctor): Queue
     {
@@ -605,7 +606,7 @@ class QueueService
         return $request;
     }
 
-    /** Stores the result on the private disk; a new file replaces the previous one. */
+    /** Menyimpan hasil di disk privat; file baru menggantikan file sebelumnya. */
     private function attachResult(SupportRequest $request, ?UploadedFile $file): void
     {
         if (! $file) {
@@ -635,10 +636,10 @@ class QueueService
     }
 
     /**
-     * Cancellation (rules in Queue::recordCancellation()). The row is never deleted.
+     * Pembatalan (aturannya di Queue::recordCancellation()). Baris data tidak pernah dihapus.
      *
-     * Quota rule: cancelled tickets no longer count against the doctor's daily quota, so the
-     * slot opens again. They keep their number, so numbering never repeats.
+     * Aturan kuota: tiket batal tidak lagi dihitung dalam kuota harian dokter, jadi slotnya
+     * terbuka lagi. Nomornya tetap dipegang, sehingga penomoran tidak pernah berulang.
      */
     public function cancel(Queue $queue, bool $force = false, ?Staff $by = null, ?string $reason = null): void
     {
@@ -646,7 +647,7 @@ class QueueService
             $queue = Queue::whereKey($queue->queue_id)->lockForUpdate()->with('journeys')->firstOrFail();
             $queue->recordCancellation($by, $reason, $force);
             $queue->save();
-            // Stages that never happened are closed as skipped; finished ones keep their record.
+            // Tahap yang belum terjadi ditutup sebagai dilewati; tahap yang selesai tetap tercatat.
             $queue->journeys()->whereIn('stage_status', [StageStatus::Pending, StageStatus::Active])
                 ->update(['stage_status' => StageStatus::Skipped, 'updated_by_staff_id' => $by?->staff_id]);
             $this->endCompanions($queue);
@@ -659,7 +660,7 @@ class QueueService
         $this->estimator->refresh($queue->doctor_id, $queue->service_date);
     }
 
-    /** The visit is over: every invitation for it ends, accepted or not. */
+    /** Kunjungan selesai: semua undangan pendampingnya berakhir, sudah diterima maupun belum. */
     public function endCompanions(Queue $queue): void
     {
         $queue->companionShares()->whereIn('status', InvitationStatus::live())
@@ -672,7 +673,7 @@ class QueueService
         return DB::transaction(function () use ($queue, $to, $apply) {
             $queue = Queue::whereKey($queue->queue_id)->lockForUpdate()->with('journeys')->firstOrFail();
 
-            // Checked before $apply, which still sees the old status.
+            // Dicek sebelum $apply, yang masih melihat status lama.
             $queue->assertCanMoveTo($to);
             $apply($queue);
             $queue->moveTo($to);
@@ -718,7 +719,7 @@ class QueueService
         ]);
     }
 
-    /** Smart Notification: warn the patient who is now first in line, once. */
+    /** Notifikasi pintar: memberi tahu pasien yang sekarang berada di urutan pertama, sekali saja. */
     private function notifyUpNext(int $doctorId, string $date): void
     {
         $first = Queue::forDoctorOn($doctorId, $date)

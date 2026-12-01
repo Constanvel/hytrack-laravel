@@ -27,7 +27,7 @@ export interface FlowProps {
   }[];
   completed: Record<number, number>;
 }
-/** Stage, title, the service page it leads to and that button's label. */
+/** Tahap, judul, halaman layanan yang dituju, dan label tombolnya. */
 const COLUMNS = [
   ['arrival', 'Verifikasi kedatangan', SCAN, 'Verifikasi kedatangan →'],
   ['clinic', 'Poli & dokter', EXAM, 'Pemeriksaan dokter →'],
@@ -199,7 +199,7 @@ export interface PharmacyProps {
   pharmacy: OrderRow[];
   pharmacyStats: { done: number; average: number | null };
 }
-/** The short status names of frame 22. */
+/** Nama status singkat di frame 22. */
 const SHORT: Record<OrderRow['status'], string> = {
   received: 'Belum diproses',
   preparing: 'Diproses',
@@ -207,7 +207,7 @@ const SHORT: Record<OrderRow['status'], string> = {
   completed: 'Diserahkan',
   returned: 'Dikembalikan',
 };
-/** Row action and the side panel's button per status. */
+/** Aksi baris dan tombol panel samping untuk setiap status. */
 const ACTION: Record<OrderRow['status'], [string, string]> = {
   received: ['Mulai proses', 'Verifikasi & mulai proses'],
   preparing: ['Detail', 'Konfirmasi obat siap diambil'],
@@ -226,7 +226,7 @@ export function PharmacyDesk({
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<number | null>(null);
-  // Handed-over prescriptions leave the working list; the "Diserahkan" filter shows them.
+  // Resep yang sudah diserahkan keluar dari daftar kerja; filter "Diserahkan" menampilkannya.
   const active = pharmacy.filter((order) => order.status !== 'completed');
   const rows = (status ? pharmacy : active).filter(
     (order) =>
@@ -431,7 +431,7 @@ export interface Activity {
 }
 const HEAD = ['Waktu', 'Aktivitas', 'Pasien / nomor', 'Petugas', 'Unit', 'Hasil'] as const;
 
-/** One CSV cell, quoted, with spreadsheet formulas neutralised. */
+/** Satu sel CSV, diberi tanda kutip, dengan rumus spreadsheet dinetralkan. */
 const cell = (value: string) => `"${value.replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
 
 export function ActivityLog({ history }: { history: Activity[] }) {

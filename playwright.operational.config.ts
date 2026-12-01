@@ -3,8 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 const port = 8020;
 
 /*
- * Operational mode, two browsers: a patient session and a staff session (with a fake camera)
- * against the separate MySQL database hytrack_laravel_test. Demo controls are off.
+ * Mode operasional, dua browser: sesi pasien dan sesi petugas (dengan kamera palsu) pada
+ * database MySQL terpisah hytrack_laravel_test. Kontrol demo dimatikan.
  *
  *   PW_CHANNEL=msedge npx playwright test -c playwright.operational.config.ts
  */
@@ -37,11 +37,11 @@ export default defineConfig({
       DB_DATABASE: 'hytrack_laravel_test',
       SESSION_DRIVER: 'database',
       CACHE_STORE: 'array',
-      // Pending sign-ups must outlive one request of PHP's built-in server.
+      // Pendaftaran yang tertunda harus bertahan lebih dari satu request di server bawaan PHP.
       HYTRACK_SIGNUP_STORE: 'database',
       E2E_PORT: String(port),
       HYTRACK_DEMO_CONTROLS: 'false',
-      // A short interval keeps the test quick; the rule checked is "within one interval".
+      // Interval pendek membuat tes cepat; aturan yang diuji adalah "dalam satu interval".
       HYTRACK_POLL_SECONDS: '3',
     },
   },

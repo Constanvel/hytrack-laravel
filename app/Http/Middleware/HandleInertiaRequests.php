@@ -30,10 +30,10 @@ class HandleInertiaRequests extends Middleware
             'pollSeconds' => config('hytrack.poll_seconds'),
             'today' => HospitalTime::dateLabel(HospitalTime::today()),
             'now' => HospitalTime::clock(now()),
-            // Server time of this response: the "last successful sync" shown on live screens.
+            // Jam server saat respons ini dibuat: ditampilkan sebagai "sinkron terakhir" di layar live.
             'syncedAt' => HospitalTime::now()->format('H.i.s'),
             'auth' => $user ? $this->account($user) : null,
-            // The patient shell, home, Hya and visit screens all read the current visit.
+            // Kerangka aplikasi pasien, Beranda, Hya, dan layar kunjungan semuanya membaca kunjungan saat ini.
             'visit' => fn () => VisitView::forPatient($patient?->currentVisit()),
             'unread' => fn () => $patient?->notifications()->whereNull('read_at')->count() ?? 0,
             'following' => fn () => $patient ? CompanionShare::live()->where('status', InvitationStatus::Accepted)

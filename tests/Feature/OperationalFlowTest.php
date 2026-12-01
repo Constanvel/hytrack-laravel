@@ -16,8 +16,8 @@ use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
 /**
- * Operational mode (HYTRACK_DEMO_CONTROLS=false, see phpunit.xml): a patient account and a
- * staff account, each signing in with its own session, against the test database only.
+ * Mode operasional (HYTRACK_DEMO_CONTROLS=false, lihat phpunit.xml): satu akun pasien dan satu
+ * akun petugas, masing-masing login dengan sesinya sendiri, hanya pada database tes.
  */
 class OperationalFlowTest extends TestCase
 {
@@ -35,7 +35,7 @@ class OperationalFlowTest extends TestCase
     {
         parent::setUp();
 
-        // Doctor practises 09.00–12.00, so the check-in deadline is 08.45.
+        // Dokter praktik 09.00–12.00, jadi batas check-in pukul 08.45.
         $this->travelTo(Carbon::parse('2026-11-04 07:30', 'Asia/Jakarta'));
         $this->doctor = Doctor::factory()->create(['doctor_name' => 'dr. Rina Kusuma, Sp.PD']);
         $this->staff = Staff::factory()->create([
@@ -48,7 +48,7 @@ class OperationalFlowTest extends TestCase
     {
         $this->assertFalse(config('hytrack.demo_controls'));
 
-        // 1. Sign-up: users + patients in one go, password hashed.
+        // 1. Pendaftaran: users + patients sekaligus, kata sandi di-hash.
         $this->signUp([
             'name' => 'Budi Santoso',
             'phone' => '+62 812-7777-1234',
@@ -61,13 +61,13 @@ class OperationalFlowTest extends TestCase
         $this->assertTrue(Hash::check(self::PASSWORD, $user->password_hash));
         $this->assertSame('Budi Santoso', $user->patient->full_name);
 
-        // 2. Logout, then sign in again with the 08 format of the same number.
+        // 2. Logout, lalu login lagi dengan format 08 dari nomor yang sama.
         $this->post('/keluar')->assertRedirect('/masuk');
         $this->get('/kunjungan')->assertRedirect('/masuk');
-        // Back to the page that asked for a login.
+        // Kembali ke halaman yang tadi meminta login.
         $this->login('0812-7777-1234', self::PASSWORD)->assertRedirect('/kunjungan');
 
-        // 3. "Ambil antrean" for tomorrow: the ticket exists only after the transaction.
+        // 3. "Ambil antrean" untuk besok: tiket baru ada setelah transaksi selesai.
         $this->post('/kunjungan', [
             'doctor_id' => $this->doctor->doctor_id,
             'polyclinic_id' => $this->doctor->polyclinic_id,
@@ -86,7 +86,7 @@ class OperationalFlowTest extends TestCase
             ->where('items.0.number', $queue->queue_number)
             ->where('items.0.statusLabel', 'Belum check-in'));
 
-        // 4. Staff, in another session, see the booking under its own service date.
+        // 4. Petugas, di sesi lain, melihat booking di bawah tanggal layanannya sendiri.
         $this->post('/keluar');
         $this->login('dina', self::STAFF_PASSWORD)->assertRedirect('/petugas');
         $this->props('/petugas', fn (AssertableInertia $page) => $page
@@ -100,11 +100,11 @@ class OperationalFlowTest extends TestCase
             ->where('bookings.0.statusLabel', 'Belum check-in')
             ->where('bookings.0.bookedBy', 'Pasien (aplikasi)'));
 
-        // The QR is for tomorrow, so today it is refused.
+        // QR-nya untuk besok, jadi hari ini ditolak.
         $payload = CheckInTicket::payload($queue);
         $this->assertStringStartsWith('Tiket untuk Kamis, 5 November 2026', $this->postAndFlash('/petugas/scan', ['code' => $payload])['error']);
 
-        // 5. Next day: scan, match, confirm.
+        // 5. Hari berikutnya: pindai, cocokkan, konfirmasi.
         $this->travelTo(Carbon::parse('2026-11-05 08:10', 'Asia/Jakarta'));
         $scan = $this->postAndFlash('/petugas/scan', ['code' => $payload])['scan'];
         $this->assertSame(['booked', 'Budi Santoso', $queue->queue_number, 'Penyakit Dalam', 'Kamis, 5 November 2026'],
@@ -118,14 +118,14 @@ class OperationalFlowTest extends TestCase
         $this->assertSame('qr', $queue->checkin_method);
         $this->assertSame(StageStatus::Done, $queue->journeys()->where('stage_order', 1)->value('stage_status'));
 
-        // 6. The same QR again: "Sudah check-in" with the original time, nothing changes.
+        // 6. QR yang sama lagi: "Sudah check-in" dengan jam aslinya, tidak ada yang berubah.
         $this->travelTo(Carbon::parse('2026-11-05 08:25', 'Asia/Jakarta'));
         $again = $this->postAndFlash('/petugas/scan', ['code' => $payload])['scan'];
         $this->assertSame(['checked_in', '08.10', 'Dina Lestari'], [$again['state'], $again['checkedInAt'], $again['checkedInBy']]);
         $this->assertStringContainsString('sudah check-in pukul 08.10', $this->postAndFlash('/petugas/check-in', ['code' => $payload])['error']);
         $this->assertSame('08:10', $queue->refresh()->checkin_at->setTimezone('Asia/Jakarta')->format('H:i'));
 
-        // 7. Patient screen (the next poll) shows the change; both log out and back in.
+        // 7. Layar pasien (polling berikutnya) menampilkan perubahan; keduanya logout lalu login lagi.
         $this->post('/keluar');
         $this->login('+62 812 7777 1234', self::PASSWORD);
         $this->props('/kunjungan', fn (AssertableInertia $page) => $page
@@ -154,12 +154,12 @@ class OperationalFlowTest extends TestCase
         $this->post("/petugas/antrean/{$queue->queue_id}/tidak-hadir")->assertForbidden();
         $this->post("/petugas/antrean/{$queue->queue_id}/batal", ['reason' => 'coba'])->assertForbidden();
         $this->post("/petugas/dokter/{$this->doctor->doctor_id}/panggil")->assertForbidden();
-        // Demo controls are off: the patient's own "simulation" is refused.
+        // Kontrol demo mati: "simulasi" oleh pasien sendiri ditolak.
         $this->post('/kunjungan/simulasi', ['action' => 'check-in'])->assertForbidden();
         $this->assertSame('booked', $queue->refresh()->queue_status->value);
         $this->assertNull($queue->checkin_at);
 
-        // A staff account without a staff profile may not act either.
+        // Akun petugas tanpa profil petugas juga tidak boleh beraksi.
         $this->actingAs(User::factory()->staff()->create())->post('/petugas/check-in', ['code' => $queue->checkInCode()])->assertForbidden();
     }
 
@@ -213,7 +213,7 @@ class OperationalFlowTest extends TestCase
         $queue = $this->bookFor($this->patient('0812-1111-2222'), '2026-11-04');
         $this->actingAs($this->staff->user);
 
-        // 08.30: before the 08.45 deadline the patient is "Belum check-in", not absent.
+        // 08.30: sebelum batas 08.45 pasien berstatus "Belum check-in", bukan tidak hadir.
         $this->travelTo(Carbon::parse('2026-11-04 08:30', 'Asia/Jakarta'));
         $this->assertStringContainsString('belum melewati batas check-in pukul 08.45', $this->postAndFlash("/petugas/antrean/{$queue->queue_id}/tidak-hadir")['error']);
         $this->assertSame('booked', $queue->refresh()->queue_status->value);
@@ -225,7 +225,7 @@ class OperationalFlowTest extends TestCase
         $this->assertSame($this->staff->staff_id, $queue->no_show_by_staff_id);
         $this->assertSame(StageStatus::Skipped, $queue->journeys()->where('stage_order', 1)->value('stage_status'));
 
-        // The QR now identifies an unusable ticket.
+        // QR sekarang mengenali tiket yang tidak bisa dipakai.
         $this->assertSame('no_show', $this->postAndFlash('/petugas/scan', ['code' => CheckInTicket::payload($queue)])['scan']['state']);
         $this->assertStringContainsString('tidak hadir', $this->postAndFlash('/petugas/check-in', ['code' => CheckInTicket::payload($queue)])['error']);
     }
@@ -245,11 +245,11 @@ class OperationalFlowTest extends TestCase
         $this->assertSame('Pasien minta jadwal ulang', $queue->cancel_reason);
         $this->assertSame($this->staff->staff_id, $queue->cancelled_by_staff_id);
         $this->assertNotNull($queue->cancelled_at);
-        $this->assertSame(1, Queue::count()); // kept for the audit trail, not deleted
+        $this->assertSame(1, Queue::count()); // tetap disimpan untuk jejak audit, tidak dihapus
 
         $this->assertStringStartsWith('Booking ini sudah dibatalkan (Pasien minta jadwal ulang)', $this->postAndFlash('/petugas/scan', ['code' => CheckInTicket::payload($queue)])['error']);
 
-        // The patient sees why; the slot is free again and numbering continues.
+        // Pasien melihat alasannya; slot kembali kosong dan penomoran berlanjut.
         $this->props('/kunjungan', fn (AssertableInertia $page) => $page
             ->where('visit.stage', 'cancelled')->where('visit.cancelReason', 'Pasien minta jadwal ulang'), $patient->user);
         $other = $this->bookFor($this->patient('0812-1111-3333'), '2026-11-04');
@@ -271,7 +271,7 @@ class OperationalFlowTest extends TestCase
         $this->assertSame($this->staff->staff_id, $queue->booked_by_staff_id);
         $this->getJson('/petugas/jadwal?tanggal=2026-11-04')->assertJsonPath('clinics.0.doctors.0.quota', 29);
 
-        // One active visit per patient, whoever books it.
+        // Satu kunjungan aktif per pasien, siapa pun yang membuat booking-nya.
         $this->assertSame('Pasien ini sudah memiliki satu kunjungan aktif.', $this->postAndFlash('/petugas/booking', $data)['error']);
         $this->assertSame('Nomor ponsel belum terdaftar sebagai akun pasien.', $this->postAndFlash('/petugas/booking', [...$data, 'phone' => '0899-0000-0000'])['error']);
     }
@@ -305,7 +305,7 @@ class OperationalFlowTest extends TestCase
             ->where('items.1.statusLabel', 'Tidak check-in'), $patient->user);
     }
 
-    /** Patients (phone numbers) sign in at /masuk; staff accounts at /masuk/internal. */
+    /** Pasien (nomor ponsel) login di /masuk; akun petugas di /masuk/internal. */
     private function login(string $username, string $password)
     {
         return preg_match('/[a-z]/i', $username)
@@ -340,7 +340,7 @@ class OperationalFlowTest extends TestCase
         $this->get($url)->assertOk()->assertInertia($assert);
     }
 
-    /** POSTs from the page and returns the flash data the page receives afterwards. */
+    /** Mengirim POST dari halaman dan mengembalikan data flash yang diterima halaman setelahnya. */
     private function postAndFlash(string $url, array $data = []): array
     {
         $this->from('/petugas')->post($url, $data)->assertRedirect('/petugas');

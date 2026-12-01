@@ -11,8 +11,8 @@ use Inertia\Inertia;
 abstract class Controller
 {
     /**
-     * The outcome of a staff action: the web gets a flash message and goes back, the Android
-     * app (routes/api.php, same controllers) gets the message as JSON.
+     * Hasil aksi petugas: web mendapat pesan flash lalu kembali ke halaman sebelumnya, aplikasi
+     * Android (routes/api.php, controller yang sama) mendapat pesan dalam bentuk JSON.
      */
     protected function done(string $message): RedirectResponse|JsonResponse
     {
@@ -25,8 +25,8 @@ abstract class Controller
     }
 
     /**
-     * Every recorded staff action names a staff member; an account without a staff profile
-     * may not act. $room limits the action to one room (Staff::DOCTOR, SUPPORT, PHARMACY).
+     * Setiap aksi petugas yang dicatat harus menyebut petugasnya; akun tanpa profil petugas
+     * tidak boleh beraksi. $room membatasi aksi pada satu ruangan (Staff::DOCTOR, SUPPORT, PHARMACY).
      */
     protected function staff(Request $request, ?string $room = null): Staff
     {

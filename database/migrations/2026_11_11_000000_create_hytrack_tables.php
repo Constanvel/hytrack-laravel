@@ -5,8 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * HyTrack ERD v1.0 (docs/database/README.md). Column names, types and keys follow the ERD.
- * Service history is never cascaded away: every foreign key restricts deletes.
+ * ERD HyTrack v1.0 (docs/database/README.md). Nama kolom, tipe, dan key mengikuti ERD.
+ * Riwayat layanan tidak pernah ikut terhapus berantai: setiap foreign key menolak penghapusan.
  */
 return new class extends Migration
 {
@@ -47,7 +47,7 @@ return new class extends Migration
             $table->string('delay_reason')->nullable();
             $table->unsignedInteger('delay_minutes')->nullable();
             $table->foreign('polyclinic_id')->references('polyclinic_id')->on('polyclinics')->restrictOnDelete();
-            // C1 candidate key: lets queues reference a doctor together with the doctor's polyclinic.
+            // Candidate key C1: memungkinkan queues merujuk dokter sekaligus poliklinik dokter itu.
             $table->unique(['doctor_id', 'polyclinic_id']);
         });
 
@@ -67,10 +67,10 @@ return new class extends Migration
             $table->dateTime('last_synced_at')->nullable();
             $table->foreign('patient_id')->references('patient_id')->on('patients')->restrictOnDelete();
             $table->foreign('polyclinic_id')->references('polyclinic_id')->on('polyclinics')->restrictOnDelete();
-            // C1: a ticket can never point at a doctor of another polyclinic.
+            // C1: tiket tidak pernah bisa menunjuk dokter dari poliklinik lain.
             $table->foreign(['doctor_id', 'polyclinic_id'])
                 ->references(['doctor_id', 'polyclinic_id'])->on('doctors')->restrictOnDelete();
-            // D04: ticket numbers are issued per doctor per service date; needed for safe numbering.
+            // D04: nomor tiket diterbitkan per dokter per tanggal layanan; diperlukan agar penomoran aman.
             $table->unique(['doctor_id', 'service_date', 'queue_number']);
             $table->index(['patient_id', 'queue_status']);
             $table->index(['service_date', 'queue_status']);

@@ -9,20 +9,20 @@ interface Message {
   id: number;
   role: 'user' | 'assistant';
   text: string;
-  /** Written by Gemini from the server's facts (false: fixed rule or error text). */
+  /** Ditulis Gemini dari fakta server (false: aturan tetap atau teks error). */
   ai?: boolean;
-  /** Connection error shown locally; never sent back as history. */
+  /** Error koneksi yang ditampilkan lokal; tidak pernah dikirim balik sebagai riwayat. */
   failed?: boolean;
 }
-/** Local clock, e.g. "09.10", for the day stamp above the conversation. */
+/** Jam lokal, mis. "09.10", untuk penanda hari di atas percakapan. */
 const clock = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 interface Reply {
   reply: string;
   ai?: boolean;
 }
-/** How many earlier messages go with a question, so follow-ups keep their context. */
+/** Jumlah pesan sebelumnya yang ikut dikirim bersama pertanyaan, agar pertanyaan lanjutan tetap punya konteks. */
 const HISTORY = 6;
-/** Hya's replies come from Laravel so they can use the patient's live queue data. */
+/** Jawaban Hya datang dari Laravel agar bisa memakai data antrean pasien yang terbaru. */
 async function askHya(question: string, history: Message[]): Promise<Reply> {
   const token = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
   const response = await fetch('/hya', {
@@ -218,7 +218,7 @@ export function Hya() {
   );
 }
 
-/** One chat turn (Figma 43:2 frame 21): Hya's avatar and name sit above her bubble. */
+/** Satu giliran chat (Figma 43:2 frame 21): avatar dan nama Hya berada di atas gelembungnya. */
 function Bubble({ role, ai, children }: { role: Message['role']; ai?: boolean; children: string }) {
   if (role === 'user') return <p className="message user">{children}</p>;
   return (
@@ -232,7 +232,7 @@ function Bubble({ role, ai, children }: { role: Message['role']; ai?: boolean; c
   );
 }
 
-/** Where to wait, from the live visit, with the way to get there. */
+/** Tempat menunggu, dari kunjungan saat ini, beserta cara menuju ke sana. */
 function Place({ room }: { room: string }) {
   const [name, building] = splitRoom(room);
   return (

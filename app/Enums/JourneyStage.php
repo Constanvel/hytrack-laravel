@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Position of a stage in patient_journeys.stage_order. */
+/** Posisi tahap perjalanan pasien, disimpan di patient_journeys.stage_order. */
 enum JourneyStage: int
 {
     case CheckIn = 1;

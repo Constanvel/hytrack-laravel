@@ -86,7 +86,7 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL', env('DATABASE_URL')), // DATABASE_URL: injected by Vercel's Neon integration
+            'url' => env('DB_URL', env('DATABASE_URL')), // DATABASE_URL: diisi otomatis oleh integrasi Neon di Vercel
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),
@@ -97,8 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            // Neon's pooled DATABASE_URL goes through PgBouncer, where server-side prepared
-            // statements abort transactions (the cache's SELECT ... FOR UPDATE, so every throttled POST).
+            // DATABASE_URL Neon yang memakai pooling lewat PgBouncer; di sana prepared statement sisi server
+            // membatalkan transaksi (SELECT ... FOR UPDATE milik cache, jadi setiap POST yang dibatasi throttle).
             'options' => extension_loaded('pdo_pgsql') ? [PDO::ATTR_EMULATE_PREPARES => true] : [],
         ],
 

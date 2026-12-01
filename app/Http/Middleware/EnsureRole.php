@@ -12,11 +12,11 @@ class EnsureRole
     {
         $user = $request->user();
 
-        // Checked on every request, so a role or deactivation takes effect without a new login.
+        // Dicek di setiap request, jadi perubahan role atau penonaktifan berlaku tanpa login ulang.
         abort_unless($user?->role->value === $role && $user->is_active, 403);
-        // A patient account without a patient profile has nothing it may see.
+        // Akun pasien tanpa profil pasien tidak punya apa pun yang boleh dilihat.
         abort_if($role === 'patient' && ! $user->patient, 403);
-        // Staff actions are recorded against a staff profile; an account without one may not act.
+        // Aksi petugas dicatat atas nama profil petugas; akun tanpa profil itu tidak boleh beraksi.
         abort_if($role === 'staff' && ! $user->staff, 403);
 
         return $next($request);

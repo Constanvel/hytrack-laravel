@@ -16,16 +16,16 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        // Prototype mode: the screens with in-browser sample data. No web middleware, so no session or database.
+        // Mode prototipe: layar dengan data contoh di browser. Tanpa middleware web, jadi tanpa sesi atau database.
         then: fn () => Route::view('/prototipe/{path?}', 'prototype')->where('path', '.*'),
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Behind Vercel's edge: read https and the client IP from X-Forwarded-*,
-        // otherwise asset URLs come out as http and throttles key on the proxy IP.
+        // Di belakang edge Vercel: baca https dan IP klien dari header X-Forwarded-*,
+        // kalau tidak, URL aset jadi http dan pembatas request (throttle) memakai IP proxy.
         $middleware->trustProxies(at: '*');
         $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->alias(['role' => EnsureRole::class]);
-        // Staff and management pages send a signed-out visitor to the internal sign-in.
+        // Pengunjung yang belum login di halaman petugas dan manajemen diarahkan ke login internal.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('petugas', 'petugas/*', 'manajemen', 'manajemen/*') ? '/masuk/internal' : '/masuk');
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()->role->home());
     })
@@ -34,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // A broken queue rule is an expected outcome: send the user back with the reason.
+        // Aturan antrean yang dilanggar adalah hal yang wajar: kembalikan pengguna dengan alasannya.
         $exceptions->dontReport(QueueRuleException::class);
         $exceptions->render(function (QueueRuleException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {

@@ -7,10 +7,10 @@ use App\Exceptions\QueueRuleException;
 use App\Models\Queue;
 
 /**
- * What the check-in QR carries: "HT1.<queue id>.<service date>.<signature>". The signature
- * (HMAC with the app key) stops anyone from printing a QR for another ticket; the date
- * ties the code to one visit. The manual number ("HT-000027") stays unsigned, since a
- * person reads it out at the desk.
+ * Isi QR check-in: "HT1.<id antrean>.<tanggal layanan>.<tanda tangan>". Tanda tangan (HMAC
+ * dengan app key) mencegah orang mencetak QR untuk tiket lain; tanggal mengikat kode ke satu
+ * kunjungan. Nomor manual ("HT-000027") sengaja tidak ditandatangani, karena dibacakan orang
+ * di meja check-in.
  */
 final class CheckInTicket
 {
@@ -22,9 +22,9 @@ final class CheckInTicket
     }
 
     /**
-     * The ticket behind a scanned QR or typed number, if it can be checked in today.
+     * Tiket di balik QR yang dipindai atau nomor yang diketik, bila bisa check-in hari ini.
      *
-     * @throws QueueRuleException with the reason shown to staff
+     * @throws QueueRuleException berisi alasan yang ditampilkan ke petugas
      */
     public static function resolve(string $code): Queue
     {
@@ -42,18 +42,18 @@ final class CheckInTicket
         return $queue;
     }
 
-    /** How the ticket was identified, stored as queues.checkin_method. */
+    /** Cara tiket dikenali, disimpan sebagai queues.checkin_method. */
     public static function method(string $code): string
     {
         return str_starts_with(trim($code), 'HT1.') ? 'qr' : 'code';
     }
 
     /**
-     * The ticket for today's visit behind a QR or typed number, whatever its progress, so a
-     * second scan can show "Sudah check-in" with the original time. Invalid, cancelled and
-     * wrong-date tickets are rejected.
+     * Tiket kunjungan hari ini di balik QR atau nomor yang diketik, apa pun progresnya, agar
+     * pindaian kedua bisa menampilkan "Sudah check-in" dengan jam aslinya. Tiket tidak valid,
+     * dibatalkan, dan salah tanggal ditolak.
      *
-     * @throws QueueRuleException with the reason shown to staff
+     * @throws QueueRuleException berisi alasan yang ditampilkan ke petugas
      */
     public static function identify(string $code): Queue
     {
@@ -64,7 +64,7 @@ final class CheckInTicket
                 throw new QueueRuleException('QR tidak valid. Minta pasien membuka ulang tiket di aplikasi.');
             }
             $queue = Queue::find((int) $qr[1]);
-            // A QR from an earlier booking of the same ticket id cannot exist, but stay strict.
+            // QR dari booking lama dengan id tiket yang sama tidak mungkin ada, tetapi tetap diperiksa ketat.
             if ($queue && str_replace('-', '', $queue->service_date) !== $qr[2]) {
                 throw new QueueRuleException('QR tidak sesuai dengan sesi kunjungan.');
             }
@@ -94,13 +94,13 @@ final class CheckInTicket
     }
 
     /**
-     * What staff check before confirming: only what is needed to match the person at the
-     * desk. Expects patient, doctor, polyclinic and checkedInBy to be loaded.
+     * Yang diperiksa petugas sebelum konfirmasi: hanya yang perlu untuk mencocokkan orang di
+     * meja. Relasi patient, doctor, polyclinic, dan checkedInBy harus sudah dimuat.
      */
     public static function summary(Queue $queue): array
     {
         return [
-            // booked: may be confirmed · checked_in: already recorded · no_show: unusable
+            // booked: boleh dikonfirmasi · checked_in: sudah tercatat · no_show: tidak bisa dipakai
             'state' => match ($queue->queue_status) {
                 QueueStatus::Booked => 'booked',
                 QueueStatus::NoShow => 'no_show',

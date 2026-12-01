@@ -15,12 +15,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/** Android app: sign-in with a bearer token, the account, the current visit and data pasien. */
+/** Aplikasi Android: login dengan bearer token, data akun, kunjungan saat ini, dan data pasien. */
 class AccountController extends Controller
 {
     public function __construct(private readonly PatientRecords $records) {}
 
-    /** Same credentials as the web sign-in. Issuing a token replaces the previous one. */
+    /** Kredensial sama dengan login web. Token baru menggantikan token sebelumnya. */
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -35,7 +35,7 @@ class AccountController extends Controller
         if (! $user || ! Hash::check($data['password'], $user->password_hash)) {
             throw ValidationException::withMessages(['username' => 'Nomor ponsel atau kata sandi salah.']);
         }
-        // Internal sign-in (Figma 47:2): the chosen role must be the account's own.
+        // Login internal (Figma 47:2): role yang dipilih harus sama dengan role akun.
         $as = $request->validate(['as' => ['nullable', 'in:staff,manager']])['as'] ?? null;
         if ($as && $user->role->value !== $as) {
             throw ValidationException::withMessages(['as' => $user->role === UserRole::Patient
@@ -46,7 +46,7 @@ class AccountController extends Controller
         return $this->issue($user);
     }
 
-    /** Sign-up step 1/3, as on the web: the form, then a code by SMS (demo: in the response). */
+    /** Pendaftaran langkah 1/3, sama seperti web: isi formulir, lalu kode dikirim (mode demo: ada di respons). */
     public function register(Request $request, SignupVerification $signup): JsonResponse
     {
         $token = $signup->start($signup->validated($request));
@@ -62,7 +62,7 @@ class AccountController extends Controller
         return response()->json(['signup' => $token, ...$signup->screen($token)]);
     }
 
-    /** Step 2/3: the right code creates the account and signs it in. */
+    /** Langkah 2/3: kode yang benar membuat akun dan langsung login. */
     public function verify(Request $request, SignupVerification $signup): JsonResponse
     {
         $data = $request->validate([
@@ -74,7 +74,7 @@ class AccountController extends Controller
         return $this->issue($user, ['phone' => SignupVerification::mask($user->username)]);
     }
 
-    /** Issuing a token replaces the previous one. */
+    /** Token baru menggantikan token sebelumnya. */
     private function issue(User $user, array $extra = []): JsonResponse
     {
         $token = Str::random(60);

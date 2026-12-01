@@ -14,7 +14,7 @@ enum QueueStatus: string
     case Cancelled = 'cancelled';
 
     /**
-     * Statuses that count as the single active visit of a patient.
+     * Status yang dihitung sebagai satu-satunya kunjungan aktif milik pasien.
      *
      * @return list<self>
      */
@@ -28,7 +28,7 @@ enum QueueStatus: string
         return in_array($this, self::active(), true);
     }
 
-    /** Status shown to staff and patients. "Belum check-in" and "Tidak hadir" are different things. */
+    /** Status yang tampil ke petugas dan pasien. "Belum check-in" dan "Tidak hadir" adalah dua hal berbeda. */
     public function label(): string
     {
         return match ($this) {
@@ -43,15 +43,15 @@ enum QueueStatus: string
         };
     }
 
-    /** A visit only moves forward one stage at a time; stages cannot be skipped. */
+    /** Kunjungan hanya maju satu tahap setiap kali; tahap tidak boleh dilompati. */
     public function canBecome(self $next): bool
     {
         return in_array($next, match ($this) {
-            // Booked → NoShow only once the check-in deadline has passed (QueueService::markNoShow).
+            // Booked → NoShow hanya setelah batas check-in lewat (QueueService::markNoShow).
             self::Booked => [self::Waiting, self::Cancelled, self::NoShow],
             self::Waiting => [self::Serving],
-            // Figma 47:2: the doctor refers to support services, sends a prescription, or
-            // finishes the visit; after support services the doctor decides again.
+            // Figma 47:2: dokter merujuk ke layanan penunjang, mengirim resep, atau menyelesaikan
+            // kunjungan; setelah layanan penunjang, dokter memutuskan lagi.
             self::Serving => [self::Laboratory, self::Pharmacy, self::Completed, self::NoShow],
             self::Laboratory => [self::Pharmacy, self::Completed],
             self::Pharmacy => [self::Completed],

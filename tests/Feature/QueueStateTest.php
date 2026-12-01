@@ -10,7 +10,7 @@ use App\Models\Staff;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-/** The Queue model guards its own status, check-in and no-show record (no database needed). */
+/** Encapsulation: model Queue menjaga sendiri status, check-in, dan catatan tidak hadirnya (tanpa database). */
 class QueueStateTest extends TestCase
 {
     private const TODAY = '2026-11-04';

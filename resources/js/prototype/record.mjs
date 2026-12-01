@@ -1,7 +1,7 @@
-// Records the page props the prototype replays (npm run prototype:record).
-// Runs the real app on a freshly seeded SQLite database, signs in as each demo role,
-// walks one visit from booking to pickup and writes everything to fixtures.json.
-// The prototype itself never talks to Laravel or a database.
+// Merekam props halaman yang diputar ulang oleh prototipe (npm run prototype:record).
+// Menjalankan aplikasi asli di database SQLite yang baru di-seed, login sebagai setiap role demo,
+// menjalankan satu kunjungan dari booking sampai pengambilan obat, lalu menulis semuanya ke fixtures.json.
+// Prototipe sendiri tidak pernah berbicara dengan Laravel atau database.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,7 +10,7 @@ const port = 8040;
 const base = `http://127.0.0.1:${port}`;
 const out = resolve('resources/js/prototype/fixtures.json');
 const password = 'hytrack-demo';
-// Props every page receives; the prototype stores them once per user and step.
+// Props yang diterima setiap halaman; prototipe menyimpannya sekali per pengguna dan langkah.
 const SHARED = ['visit', 'unread', 'following', 'now', 'today'];
 
 const server = spawn('node', ['tests/e2e/server.mjs'], {
@@ -70,7 +70,7 @@ class Client {
     return page;
   }
 
-  /** An Inertia visit, following Laravel's redirects like the browser would. */
+  /** Satu kunjungan Inertia, mengikuti redirect Laravel seperti yang dilakukan browser. */
   async visit(method, path, data) {
     let res = await fetch(base + path, {
       method,
@@ -116,7 +116,7 @@ async function ready() {
     try {
       if ((await fetch(`${base}/masuk`)).ok) return;
     } catch {
-      // still booting
+      // masih menyala
     }
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -191,7 +191,7 @@ async function askHya() {
   fixtures.hya[fixtures.steps.length - 1] = replies;
 }
 
-// Step 0: signed in, no visit yet. Screens that only read shared props are recorded once.
+// Langkah 0: sudah login, belum ada kunjungan. Layar yang hanya membaca props bersama direkam sekali.
 await snapshot();
 await askHya();
 for (const path of [
@@ -222,7 +222,7 @@ for (const query of ['', '?poli=1', '?poli=2', '?poli=3', '?poli=4']) {
   fixtures.csv[query] = await manajer.text(`/manajemen/ekspor${query}`);
 }
 
-// Step 1: booked with dr. Budi today.
+// Langkah 1: booking dengan dr. Budi hari ini.
 fixtures.flash.book = (
   await siti.visit('POST', '/kunjungan', { doctor_id: budi.id, date: today })
 ).flash;
@@ -246,17 +246,17 @@ shareId = Number(accepted.url.split('/').pop());
 fixtures.shareId = shareId;
 await snapshot();
 
-// Steps 4+: the visit moves on exactly as the demo controls move it.
+// Langkah 4+: kunjungan maju persis seperti saat digerakkan kontrol demo.
 fixtures.flash.simulate = {};
 for (const action of ['check-in', 'examined', 'laboratory', 'medicine-ready', 'picked-up']) {
   const page = await siti.visit('POST', '/kunjungan/simulasi', { action });
-  if (page.flash?.error) continue; // e.g. no laboratory ordered for this visit
+  if (page.flash?.error) continue; // mis. tidak ada laboratorium yang dipesan untuk kunjungan ini
   fixtures.flash.simulate[action] = page.flash;
   await snapshot();
   if (action === 'check-in') await askHya();
 }
 
-// Links shown to the user (the companion invite) point back into the prototype.
+// Tautan yang ditampilkan ke pengguna (undangan pendamping) mengarah kembali ke prototipe.
 const json = JSON.stringify(fixtures).replaceAll(base, '__ORIGIN__');
 writeFileSync(out, json);
 console.log(

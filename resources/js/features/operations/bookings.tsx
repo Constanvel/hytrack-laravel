@@ -55,7 +55,7 @@ export interface BookingProps {
   bookingDates: { min: string; max: string };
 }
 
-/** Merges filters into the current dashboard URL so the other tabs keep theirs. */
+/** Menggabungkan filter ke URL dasbor saat ini agar tab lain tetap menyimpan filternya. */
 export function visitDashboard(
   params: Record<string, string | number | null>,
   onSuccess?: () => void,
@@ -71,7 +71,7 @@ export function visitDashboard(
   });
 }
 
-/** CRUD for bookings: Create (walk-in), Read (list, search, detail), Update (stage), Delete (cancel). */
+/** CRUD booking: Create (pasien datang langsung), Read (daftar, pencarian, detail), Update (tahap), Delete (pembatalan). */
 export function Bookings({
   clinics,
   bookingFilters: filters,
@@ -83,7 +83,7 @@ export function Bookings({
 }: BookingProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const [search, setSearch] = useState(filters.search);
-  // Held here, not in BookingDetail: the new status can filter the booking out of the list.
+  // Disimpan di sini, bukan di BookingDetail: status baru bisa membuat booking keluar dari daftar hasil filter.
   const [question, setQuestion] = useState<Question | null>(null);
   const booking = bookings.find((item) => item.id === selected) ?? null;
   const apply = (params: Record<string, string | number | null>, then?: () => void) =>
@@ -263,7 +263,7 @@ function BookingDetail({
 }) {
   const { flash } = usePage();
   const { busy, error, send } = useAction();
-  // Keyed by booking id (see Bookings), so the cancel form starts closed for each booking.
+  // Diberi key id booking (lihat Bookings), jadi formulir batal mulai tertutup untuk setiap booking.
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState('');
   const base = `/petugas/antrean/${booking.id}`;
@@ -410,7 +410,7 @@ function BookingDetail({
           </>
         )}
       </div>
-      {/* Figma 47:2: the doctor confirms the examination; support staff send their results. */}
+      {/* Figma 47:2: dokter mengonfirmasi pemeriksaan; petugas penunjang mengirim hasilnya. */}
       {(booking.status === 'serving' || booking.status === 'laboratory') && (
         <p className="muted small">
           {booking.status === 'serving'
@@ -485,7 +485,7 @@ interface ScheduleClinic {
   name: string;
   doctors: { id: number; name: string; time: string; quota: number }[];
 }
-/** Create: a registered patient who arrived at the desk, under the same quota and numbering. */
+/** Create: pasien terdaftar yang datang ke meja, dengan kuota dan penomoran yang sama. */
 function WalkInForm({ range }: { range: { min: string; max: string } }) {
   const { busy, error, send } = useAction();
   const [phone, setPhone] = useState('');
@@ -504,7 +504,7 @@ function WalkInForm({ range }: { range: { min: string; max: string } }) {
   const clinic = schedule.find((item) => item.id === clinicId) ?? schedule[0];
   const doctor = clinic?.doctors.find((item) => item.id === doctorId) ?? clinic?.doctors[0];
 
-  // Doctors and remaining quota for the chosen date, from the server.
+  // Dokter dan sisa kuota untuk tanggal yang dipilih, dari server.
   useEffect(() => {
     let current = true;
     fetch(`/petugas/jadwal?tanggal=${encodeURIComponent(date)}`, {

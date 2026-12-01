@@ -27,7 +27,7 @@ class Doctor extends Model
 
     public function polyclinic(): BelongsTo
     {
-        // Archived polyclinics included: a doctor's history still names its polyclinic.
+        // Termasuk poliklinik yang diarsipkan: riwayat dokter tetap menyebut poliklinik asalnya.
         return $this->belongsTo(Polyclinic::class, 'polyclinic_id', 'polyclinic_id')->withTrashed();
     }
 
@@ -36,7 +36,7 @@ class Doctor extends Model
         return $this->hasMany(Queue::class, 'doctor_id', 'doctor_id');
     }
 
-    /** "09.00–12.00", the format used throughout the patient app. */
+    /** "09.00–12.00", format jam yang dipakai di seluruh aplikasi pasien. */
     public function scheduleLabel(): string
     {
         $clock = fn (string $time) => str_replace(':', '.', substr($time, 0, 5));
@@ -44,7 +44,7 @@ class Doctor extends Model
         return $clock($this->schedule_start).'–'.$clock($this->schedule_end);
     }
 
-    /** Ticket letter: A for the first doctor of a polyclinic, B for the second, and so on. */
+    /** Huruf tiket: A untuk dokter pertama di poliklinik, B untuk dokter kedua, dan seterusnya. */
     public function ticketPrefix(): string
     {
         $position = static::where('polyclinic_id', $this->polyclinic_id)

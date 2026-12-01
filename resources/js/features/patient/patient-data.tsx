@@ -26,7 +26,7 @@ export interface PatientRecord {
 }
 const genders = { female: 'Perempuan', male: 'Laki-laki' };
 
-/** Data pasien (Figma 27:61): the account's own record, then the family it manages. */
+/** Data pasien (Figma 27:61): data milik akun sendiri, lalu keluarga yang dikelolanya. */
 export function PatientData({ patients }: { patients: PatientRecord[] }) {
   const [removing, setRemoving] = useState<PatientRecord | null>(null);
   return (
@@ -76,7 +76,7 @@ export function PatientData({ patients }: { patients: PatientRecord[] }) {
           <Link className="button outline" href={`/data-pasien/${patient.id}/ubah`}>
             Ubah data pasien
           </Link>
-          {/* The account's own record is the account itself; only family records can go. */}
+          {/* Data milik akun sendiri adalah akun itu; hanya data keluarga yang bisa dihapus. */}
           {!patient.self && (
             <button
               type="button"
@@ -117,7 +117,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Whole years between a Y-m-d birth date and today. */
+/** Jumlah tahun penuh antara tanggal lahir Y-m-d dan hari ini (umur). */
 function age(birthDate: string) {
   const [year, month, day] = birthDate.split('-').map(Number);
   const now = new Date();
@@ -288,7 +288,7 @@ export function PatientForm({ patient }: { patient: PatientRecord | null }) {
   );
 }
 
-/** Label, control, then the hint or the server's error, wired for screen readers. */
+/** Label, kontrol, lalu petunjuk atau error dari server, terhubung untuk pembaca layar. */
 function Field({
   label,
   name,

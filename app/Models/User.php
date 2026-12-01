@@ -30,13 +30,13 @@ class User extends Authenticatable
         ];
     }
 
-    /** The ERD stores the password hash in password_hash, not Laravel's default column. */
+    /** ERD menyimpan hash kata sandi di kolom password_hash, bukan kolom bawaan Laravel. */
     public function getAuthPasswordName(): string
     {
         return 'password_hash';
     }
 
-    /** The ERD has no remember-token column, so "remember me" is not offered. */
+    /** ERD tidak punya kolom remember-token, jadi fitur "ingat saya" tidak disediakan. */
     public function getRememberTokenName(): string
     {
         return '';

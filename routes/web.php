@@ -28,15 +28,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/daftar/verifikasi/kirim-ulang', [AuthController::class, 'resend'])->middleware('throttle:10,1');
 });
 
-// Family Companion invitation link: public so guests can be asked to sign in, but throttled.
+// Tautan undangan Pendamping Keluarga: publik agar tamu bisa diminta login, tetapi dibatasi throttle.
 Route::get('/pantauan/{token}', [CompanionController::class, 'show'])->middleware('throttle:30,1');
 
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'destroy']);
     Route::get('/daftar/selesai', [AuthController::class, 'verified']);
 
-    // Staff and managers land on their own dashboard instead of the patient home. Signed in as
-    // Pendamping, the app opens the followed visit while there is one, else the patient home.
+    // Petugas dan manajer langsung ke dasbornya sendiri, bukan Beranda pasien. Bila login sebagai
+    // Pendamping, aplikasi membuka kunjungan yang diikuti selama masih ada, selain itu Beranda pasien.
     Route::get('/', function (Request $request, CompanionInvitations $invitations) {
         $user = $request->user();
         if ($user->role->value !== 'patient') {
@@ -53,11 +53,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/notifikasi', [PatientController::class, 'notifications']);
         Route::get('/riwayat', [PatientController::class, 'history']);
 
-        // These screens render from the shared "visit" prop.
+        // Layar-layar ini dirender dari prop "visit" yang dibagikan.
         Route::inertia('/kunjungan', 'Visit');
         Route::inertia('/check-in', 'CheckIn');
         Route::inertia('/akun', 'Account');
-        // aiGuide tells the page whether Gemini answers, so the label stays honest.
+        // aiGuide memberi tahu halaman apakah Gemini yang menjawab, agar labelnya jujur.
         Route::get('/hya', fn (GeminiChat $gemini) => Inertia::render('Hya', ['aiGuide' => $gemini->enabled()]));
         Route::inertia('/bantuan', 'Help');
         Route::inertia('/bantuan/check-in', 'CheckInGuide');
@@ -74,12 +74,12 @@ Route::middleware('auth')->group(function () {
         Route::put('/data-pasien/{patient}', [PatientDataController::class, 'update'])->whereNumber('patient');
         Route::delete('/data-pasien/{patient}', [PatientDataController::class, 'destroy'])->whereNumber('patient');
 
-        // Family Companion, patient side: invite, list and revoke.
+        // Pendamping Keluarga, sisi pasien: mengundang, melihat daftar, dan mencabut.
         Route::get('/pendamping', [CompanionController::class, 'access']);
         Route::post('/pendamping', [CompanionController::class, 'store']);
         Route::delete('/pendamping/{share}', [CompanionController::class, 'destroy'])->whereNumber('share');
 
-        // Companion side: any patient account can accept an invitation and follow that visit.
+        // Sisi pendamping: akun pasien mana pun bisa menerima undangan dan mengikuti kunjungan itu.
         Route::post('/pantauan/{token}', [CompanionController::class, 'accept'])->middleware('throttle:30,1');
         Route::get('/pendampingan', [CompanionController::class, 'following']);
         Route::get('/pendampingan/{share}', [CompanionController::class, 'monitor'])->whereNumber('share');
@@ -91,7 +91,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [StaffController::class, 'index']);
         Route::post('/scan', [StaffController::class, 'scan'])->middleware('throttle:60,1');
         Route::post('/check-in', [StaffController::class, 'checkIn']);
-        // Bookings: create for a walk-in patient (with JSON lookups), cancel with a reason.
+        // Booking: membuat untuk pasien datang langsung (dengan pencarian JSON), membatalkan dengan alasan.
         Route::get('/pasien', [StaffController::class, 'findPatient'])->middleware('throttle:60,1');
         Route::get('/jadwal', [StaffController::class, 'schedule']);
         Route::post('/booking', [StaffController::class, 'book']);
@@ -100,11 +100,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/antrean/{queue}/panggil', [StaffController::class, 'call']);
         Route::post('/antrean/{queue}/panggil-ulang', [StaffController::class, 'recall']);
         Route::post('/antrean/{queue}/tidak-hadir', [StaffController::class, 'noShow']);
-        // Doctor (Figma 47:2 frames 31–32): draft, confirmation, referral to support services.
+        // Dokter (Figma 47:2 frame 31–32): draf, konfirmasi, rujukan ke layanan penunjang.
         Route::post('/pemeriksaan/{queue}', [ClinicalController::class, 'save']);
         Route::post('/pemeriksaan/{queue}/konfirmasi', [ClinicalController::class, 'confirm']);
         Route::post('/pemeriksaan/{queue}/penunjang', [ClinicalController::class, 'refer']);
-        // Support services (frame 33): status, result file, send back to the doctor.
+        // Layanan penunjang (frame 33): status, file hasil, kirim kembali ke dokter.
         Route::post('/penunjang/{support}', [ClinicalController::class, 'updateSupport']);
         Route::post('/penunjang/{support}/selesai', [ClinicalController::class, 'completeSupport']);
         Route::get('/penunjang/{support}/hasil', [ClinicalController::class, 'result']);
@@ -113,7 +113,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/farmasi/{order}/cek', [StaffController::class, 'savePharmacyChecks']);
         Route::post('/farmasi/{order}/panggil', [StaffController::class, 'callPickup']);
         Route::post('/farmasi/{order}/kembalikan', [StaffController::class, 'returnPrescription']);
-        // Master data: polyclinics (create, update, delete; the list is part of the dashboard).
+        // Data master: poliklinik (create, update, delete; daftarnya bagian dari dasbor).
         Route::post('/poliklinik', [PolyclinicController::class, 'store']);
         Route::put('/poliklinik/{polyclinic}', [PolyclinicController::class, 'update'])->whereNumber('polyclinic');
         Route::delete('/poliklinik/{polyclinic}', [PolyclinicController::class, 'destroy'])->whereNumber('polyclinic');

@@ -15,10 +15,10 @@ use function Laravel\Prompts\password;
 use function Laravel\Prompts\text;
 
 /**
- * Minimum data for a new (production) database, instead of the demo seeder: polyclinics
- * and doctor schedules when none exist yet, and one staff account whose password is typed
- * by the operator (never stored in the code, the shell history or the environment).
- * Safe to run again: existing clinics, doctors and accounts are left untouched.
+ * Data minimum untuk database baru (produksi), sebagai pengganti seeder demo: poliklinik
+ * dan jadwal dokter bila belum ada, serta satu akun petugas yang kata sandinya diketik
+ * operator (tidak pernah disimpan di kode, riwayat terminal, atau environment).
+ * Aman dijalankan ulang: poliklinik, dokter, dan akun yang sudah ada tidak diubah.
  */
 class SetupHytrack extends Command
 {
@@ -44,7 +44,7 @@ class SetupHytrack extends Command
 
     private function clinics(): void
     {
-        // Archived ones count too: a database whose clinics were all deleted is not a new one.
+        // Poliklinik yang diarsipkan ikut dihitung: database yang semua polinya dihapus bukan database baru.
         if (Polyclinic::withTrashed()->exists()) {
             $this->info('Poliklinik sudah ada ('.Polyclinic::withTrashed()->count().'), tidak diubah.');
 
@@ -76,7 +76,7 @@ class SetupHytrack extends Command
         $this->info('Dibuat: '.Polyclinic::count().' poliklinik, '.Doctor::count().' dokter.');
     }
 
-    /** A staff or manager account; both sign in at /masuk/internal and have a staff profile. */
+    /** Akun petugas atau manajer; keduanya masuk lewat /masuk/internal dan punya profil petugas. */
     private function account(string $username, UserRole $role): int
     {
         $label = $role === UserRole::Manager ? 'manajemen' : 'petugas';
@@ -92,8 +92,8 @@ class SetupHytrack extends Command
         }
 
         $name = $this->option('name') ?? text("Nama lengkap pemilik akun {$label}", required: true);
-        // Hidden prompts do not work in every Windows terminal, so the password can also come
-        // from HYTRACK_STAFF_PASSWORD, set for this shell only (e.g. Read-Host -AsSecureString).
+        // Input tersembunyi tidak berfungsi di semua terminal Windows, jadi kata sandi juga bisa
+        // diambil dari HYTRACK_STAFF_PASSWORD yang diset hanya untuk terminal ini (mis. Read-Host -AsSecureString).
         $secret = getenv('HYTRACK_STAFF_PASSWORD') ?: null;
         if ($secret === null) {
             $secret = password("Kata sandi {$label} (min. 10 karakter, tidak ditampilkan)", required: true);

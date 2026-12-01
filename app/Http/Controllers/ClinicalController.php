@@ -15,9 +15,9 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Figma 47:2 frames 31–33: the doctor's examination and prescription, and support services.
- * Behind auth + role:staff; each action also checks the room (doctor of the visit, support
- * staff). Every change goes through QueueService.
+ * Figma 47:2 frame 31–33: pemeriksaan dan resep dokter, serta layanan penunjang.
+ * Dilindungi auth + role:staff; setiap aksi juga memeriksa ruangannya (dokter kunjungan itu,
+ * petugas penunjang). Semua perubahan lewat QueueService.
  */
 class ClinicalController extends Controller
 {
@@ -31,7 +31,7 @@ class ClinicalController extends Controller
         return $this->done("Draf pemeriksaan {$queue->queue_number} tersimpan.");
     }
 
-    /** "Konfirmasi & kirim resep": saves what is on screen, then confirms. */
+    /** "Konfirmasi & kirim resep": menyimpan isi layar, lalu mengonfirmasi. */
     public function confirm(Request $request, Queue $queue): RedirectResponse|JsonResponse
     {
         $doctor = $this->doctor($request);
@@ -45,7 +45,7 @@ class ClinicalController extends Controller
             : "Pemeriksaan {$queue->queue_number} dikonfirmasi tanpa resep. Kunjungan selesai.");
     }
 
-    /** "Buat permintaan penunjang": the draft is kept, the patient goes to support services. */
+    /** "Buat permintaan penunjang": draf disimpan, pasien diarahkan ke layanan penunjang. */
     public function refer(Request $request, Queue $queue): RedirectResponse|JsonResponse
     {
         $doctor = $this->doctor($request);
@@ -63,7 +63,7 @@ class ClinicalController extends Controller
         return $this->done("Permintaan {$support->number()} dikirim ke {$support->unitLabel()}.");
     }
 
-    /** "Simpan status": Menunggu / Diproses, note and result file. */
+    /** "Simpan status": Menunggu / Diproses, catatan, dan file hasil. */
     public function updateSupport(Request $request, SupportRequest $support): RedirectResponse|JsonResponse
     {
         $data = $this->supportInput($request, ['required', Rule::in([SupportStatus::Waiting->value, SupportStatus::Processing->value])]);
@@ -82,7 +82,7 @@ class ClinicalController extends Controller
         return $this->done("Hasil {$support->number()} dikirim ke dokter pengirim.");
     }
 
-    /** The result document: support staff, and the doctor of that visit. Never a public URL. */
+    /** Dokumen hasil: hanya untuk petugas penunjang dan dokter kunjungan itu. Tidak pernah lewat URL publik. */
     public function result(Request $request, SupportRequest $support): StreamedResponse
     {
         $staff = $this->staff($request);

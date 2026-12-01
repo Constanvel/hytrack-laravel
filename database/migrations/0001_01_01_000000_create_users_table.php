@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // ERD HyTrack: users (User Management).
+        // ERD HyTrack: users (Manajemen Pengguna).
         Schema::create('users', function (Blueprint $table) {
             $table->increments('user_id');
             $table->string('username', 50)->unique();

@@ -6,15 +6,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Figma 47:2 frames 31–37: the doctor confirms the examination and writes the prescription,
- * support services (laboratory, radiology) return results to the referring doctor, and the
- * pharmacy works from the doctor's prescription. Additive: existing rows keep working.
+ * Figma 47:2 frame 31–37: dokter mengonfirmasi pemeriksaan dan menulis resep, layanan penunjang
+ * (laboratorium, radiologi) mengirim hasil ke dokter perujuk, dan farmasi bekerja dari resep
+ * dokter. Hanya menambah: data yang sudah ada tetap berfungsi.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        // A staff account that belongs to a doctor may confirm that doctor's examinations.
+        // Akun petugas milik seorang dokter boleh mengonfirmasi pemeriksaan dokter itu.
         Schema::table('staff', function (Blueprint $table) {
             $table->unsignedInteger('doctor_id')->nullable()->unique();
             $table->foreign('doctor_id')->references('doctor_id')->on('doctors')->restrictOnDelete();
@@ -75,7 +75,7 @@ return new class extends Migration
             $table->string('return_reason')->nullable();
         });
 
-        // Supabase: keep the new medical tables closed to the public Data API (see 2026_11_20).
+        // Supabase: tabel medis baru tetap tertutup untuk Data API publik (lihat 2026_11_20).
         if (DB::getDriverName() === 'pgsql'
             && DB::scalar("SELECT count(*) FROM pg_roles WHERE rolname IN ('anon', 'authenticated')") == 2) {
             foreach (['examinations', 'prescription_items', 'support_requests'] as $table) {

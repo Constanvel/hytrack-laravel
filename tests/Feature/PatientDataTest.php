@@ -75,7 +75,7 @@ class PatientDataTest extends TestCase
             'city' => 'Kota / kabupaten wajib diisi.',
             'postal_code' => 'Kode pos terdiri dari 5 angka.',
         ]);
-        // Postal code is optional.
+        // Kode pos boleh kosong.
         $this->post('/data-pasien', [...$this->form, 'name' => 'Nina Pratama', 'postal_code' => ''])->assertRedirect('/data-pasien');
 
         $this->get('/data-pasien')->assertInertia(fn (AssertableInertia $page) => $page
@@ -92,7 +92,7 @@ class PatientDataTest extends TestCase
         $this->put("/data-pasien/{$child->patient_id}", [...$this->form, 'city' => 'Cimahi'])->assertRedirect('/data-pasien');
         $this->assertSame('Cimahi', $child->refresh()->city);
 
-        // Another account sees neither the record nor the form.
+        // Akun lain tidak bisa melihat data maupun formulirnya.
         $stranger = Patient::factory()->create()->user;
         $this->actingAs($stranger)->get("/data-pasien/{$child->patient_id}/ubah")->assertNotFound();
         $this->put("/data-pasien/{$child->patient_id}", $this->form)->assertNotFound();
@@ -114,7 +114,7 @@ class PatientDataTest extends TestCase
 
         $this->post('/keluar');
         $this->post('/masuk', ['username' => '0813-9999-0000', 'password' => 'password'])->assertRedirect('/');
-        $this->assertNotNull($other); // the other account is untouched
+        $this->assertNotNull($other); // akun lain tidak tersentuh
     }
 
     public function test_account_page_links_to_patient_data(): void
@@ -129,11 +129,11 @@ class PatientDataTest extends TestCase
         $this->post('/data-pasien', $this->form);
         $child = Patient::where('full_name', 'Rafi Pratama')->sole();
 
-        // The account's own record is the account: it cannot be deleted.
+        // Data milik akun sendiri adalah akun itu: tidak bisa dihapus.
         $this->delete("/data-pasien/{$this->owner->patient_id}")->assertSessionHasErrors('patient');
         $this->assertModelExists($this->owner);
 
-        // Another account cannot reach the record at all.
+        // Akun lain sama sekali tidak bisa menjangkau data itu.
         $stranger = Patient::factory()->create()->user;
         $this->actingAs($stranger)->delete("/data-pasien/{$child->patient_id}")->assertNotFound();
         $this->assertModelExists($child);

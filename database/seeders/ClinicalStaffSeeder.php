@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Figma 47:2 rooms: dr. Rina's doctor account, a laboratory analyst and a pharmacist.
- * Run on its own it adds them to a demo database seeded before they existed, so a deployed
- * demo gets them without re-seeding. Existing usernames are never touched.
+ * Ruangan Figma 47:2: akun dokter dr. Rina, seorang analis laboratorium, dan seorang apoteker.
+ * Bila dijalankan sendiri, seeder ini menambahkan mereka ke database demo lama yang belum punya,
+ * jadi demo yang sudah di-deploy mendapatkannya tanpa seeding ulang. Username yang sudah ada tidak disentuh.
  */
 class ClinicalStaffSeeder extends Seeder
 {
@@ -21,13 +21,13 @@ class ClinicalStaffSeeder extends Seeder
     {
         $rina = Doctor::with('polyclinic')->where('doctor_name', 'dr. Rina Kusuma, Sp.PD')->first();
 
-        // Only a demo database (it has the dina desk account) gets accounts with the demo password.
+        // Hanya database demo (yang punya akun meja dina) yang mendapat akun dengan kata sandi demo.
         if ($rina && User::where('username', 'dina')->exists()) {
             $this->accounts($rina);
         }
     }
 
-    /** @return array{?Staff, ?Staff, ?Staff} null where the username is already taken */
+    /** @return array{?Staff, ?Staff, ?Staff} null bila username-nya sudah dipakai */
     public function accounts(Doctor $rina): array
     {
         $password = null;

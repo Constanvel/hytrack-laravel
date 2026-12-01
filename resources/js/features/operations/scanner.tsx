@@ -28,9 +28,9 @@ function cameraProblem(error: unknown) {
 }
 
 /**
- * Scan QR kedatangan (Figma 27:360). The camera only reads the code; Laravel decides whether
- * the ticket can be checked in (POST /petugas/scan) and records it after staff confirm
- * (POST /petugas/check-in). Scanning pauses from the first read until staff finish.
+ * Scan QR kedatangan (Figma 27:360). Kamera hanya membaca kode; Laravel yang memutuskan apakah
+ * tiket bisa check-in (POST /petugas/scan) dan mencatatnya setelah petugas mengonfirmasi
+ * (POST /petugas/check-in). Pemindaian berhenti sejak pembacaan pertama sampai petugas selesai.
  */
 export function QrScanner({ desk }: { desk: string }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -38,13 +38,13 @@ export function QrScanner({ desk }: { desk: string }) {
   const [problem, setProblem] = useState(() => (hasCamera() ? '' : NO_HTTPS));
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [camera, setCamera] = useState(0);
-  /** Changing it (re)opens the camera; null keeps it closed. */
+  /** Mengubahnya membuka (ulang) kamera; null membiarkannya tertutup. */
   const [session, setSession] = useState<number | null>(() => (hasCamera() ? 0 : null));
   const [code, setCode] = useState('');
   const [ticket, setTicket] = useState<ScannedTicket | null>(null);
   const [done, setDone] = useState('');
   const [typed, setTyped] = useState('');
-  // The camera opens asynchronously; a ticket typed in meanwhile must not be overwritten.
+  // Kamera terbuka secara asinkron; tiket yang diketik sementara itu tidak boleh tertimpa.
   const phaseNow = useRef(phase);
   useEffect(() => {
     phaseNow.current = phase;
@@ -56,7 +56,7 @@ export function QrScanner({ desk }: { desk: string }) {
     setPhase('invalid');
   }, []);
 
-  /** Step 1: Laravel identifies the ticket without changing anything. */
+  /** Langkah 1: Laravel mengenali tiket tanpa mengubah apa pun. */
   const verify = useCallback(
     async (value: string) => {
       video.current?.pause();
@@ -71,7 +71,7 @@ export function QrScanner({ desk }: { desk: string }) {
     [fail],
   );
 
-  // Opens the chosen camera for each session and releases it when the session ends.
+  // Membuka kamera yang dipilih untuk setiap sesi dan melepasnya saat sesi berakhir.
   useEffect(() => {
     if (session === null) return;
     let cancelled = false;
@@ -85,7 +85,7 @@ export function QrScanner({ desk }: { desk: string }) {
       .then(async (opened) => {
         media = opened;
         if (cancelled) return opened.getTracks().forEach((track) => track.stop());
-        // Labels and ids are only available once permission is granted.
+        // Label dan id kamera baru tersedia setelah izin diberikan.
         const devices = await navigator.mediaDevices.enumerateDevices();
         setCameras(devices.filter((device) => device.kind === 'videoinput'));
         video.current!.srcObject = opened;
@@ -101,11 +101,11 @@ export function QrScanner({ desk }: { desk: string }) {
       cancelled = true;
       media?.getTracks().forEach((track) => track.stop());
     };
-    // The camera list is read, not watched: it is filled in by this effect.
+    // Daftar kamera dibaca, bukan dipantau: daftar itu diisi oleh effect ini.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, camera]);
 
-  // While scanning, reads a frame about five times a second until a QR is found.
+  // Selama memindai, membaca frame sekitar lima kali per detik sampai QR ditemukan.
   useEffect(() => {
     if (phase !== 'scanning') return;
     const element = video.current!;
@@ -113,7 +113,7 @@ export function QrScanner({ desk }: { desk: string }) {
     const canvas = document.createElement('canvas');
     let timer = 0;
     let stopped = false;
-    // Loaded on demand so the decoder is not part of every patient's download.
+    // Dimuat saat dibutuhkan, jadi decoder tidak ikut terunduh oleh setiap pasien.
     import('jsqr').then(({ default: jsQR }) => {
       if (stopped) return;
       const read = () => {
@@ -147,14 +147,14 @@ export function QrScanner({ desk }: { desk: string }) {
       setSession((session ?? 0) + 1);
     } else setPhase('scanning');
   }
-  /** Step 2: record the arrival. */
+  /** Langkah 2: catat kedatangan. */
   async function confirm() {
     setPhase('confirming');
     const result = await postJson<{ message: string }>('/petugas/check-in', { code });
     if (!result.ok) return fail(result.message);
     setDone(result.data.message);
     setPhase('done');
-    // Refresh the dashboard lists and counters with the new arrival.
+    // Memperbarui daftar dan penghitung di dasbor dengan kedatangan baru.
     router.reload();
   }
   function search(event: FormEvent) {

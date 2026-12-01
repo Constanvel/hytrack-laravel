@@ -10,12 +10,12 @@ use App\Models\PatientJourney;
 use App\Models\Queue;
 
 /**
- * Smart Wait Time: the estimate adapts to how long the doctor's consultations
- * actually take on the day, plus any delay the doctor has reported.
+ * Estimasi waktu tunggu pintar: estimasi menyesuaikan dengan lamanya pemeriksaan dokter
+ * hari itu yang sebenarnya, ditambah keterlambatan yang dilaporkan dokter.
  */
 class WaitEstimator
 {
-    /** Average consultation length today, or the default until one has finished. */
+    /** Rata-rata lama pemeriksaan hari ini, atau nilai bawaan sampai ada pemeriksaan yang selesai. */
     public function averageServiceMinutes(int $doctorId, string $date): float
     {
         $minutes = PatientJourney::query()
@@ -32,7 +32,7 @@ class WaitEstimator
             : min(60.0, max(1.0, $minutes->avg()));
     }
 
-    /** Patients who will be called before this one. */
+    /** Jumlah pasien yang akan dipanggil sebelum pasien ini. */
     public function ahead(Queue $queue): int
     {
         $waiting = Queue::forDoctorOn($queue->doctor_id, $queue->service_date)
@@ -49,15 +49,15 @@ class WaitEstimator
         return $waiting->count();
     }
 
-    /** "15–25": estimates are always shown as a range, never as a promise. */
+    /** "15–25": estimasi selalu ditampilkan sebagai rentang, bukan janji. */
     public function range(?int $minutes): ?string
     {
         return $minutes === null ? null : $minutes.'–'.($minutes + config('hytrack.wait_range_minutes'));
     }
 
     /**
-     * Recalculate the cached estimate of everyone still to be called by this doctor.
-     * Called whenever the line changes, so last_synced_at marks real data changes.
+     * Menghitung ulang estimasi tersimpan untuk semua pasien dokter ini yang belum dipanggil.
+     * Dipanggil setiap kali antrean berubah, jadi last_synced_at menandai perubahan data yang nyata.
      */
     public function refresh(int $doctorId, string $date): void
     {
@@ -78,7 +78,7 @@ class WaitEstimator
             ]);
         }
 
-        // Not checked in yet: they would join the end of the current line.
+        // Belum check-in: mereka akan masuk di ujung antrean saat ini.
         Queue::forDoctorOn($doctorId, $date)
             ->where('queue_status', QueueStatus::Booked)
             ->update([

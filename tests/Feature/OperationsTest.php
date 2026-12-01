@@ -64,12 +64,12 @@ class OperationsTest extends TestCase
             ->where('current.calledCount', 1)
             ->has('queue', 1));
 
-        // Calling again while a patient is with the doctor is refused with a reason.
+        // Memanggil lagi saat masih ada pasien di dokter ditolak dengan alasan.
         $this->post($call)->assertRedirect('/petugas');
         $this->get('/petugas')->assertInertia(fn (AssertableInertia $page) => $page
             ->hasFlash('error', 'Selesaikan pasien aktif sebelum memanggil berikutnya.'));
 
-        // Absence needs a repeat call first.
+        // Tidak hadir butuh panggilan ulang lebih dulu.
         $this->post("/petugas/antrean/{$agus->queue_id}/tidak-hadir");
         $this->assertSame('serving', $agus->refresh()->queue_status->value);
         $this->post("/petugas/antrean/{$agus->queue_id}/panggil-ulang");
@@ -79,7 +79,7 @@ class OperationsTest extends TestCase
         $this->post($call);
         $this->travel(6)->minutes();
 
-        // Only the doctor of the visit confirms the examination and prescription.
+        // Hanya dokter kunjungan itu yang mengonfirmasi pemeriksaan dan resep.
         $exam = ['notes' => 'Demam tiga hari.', 'examined' => '1', 'items' => [
             ['name' => 'Parasetamol', 'form' => 'Tablet 500 mg', 'quantity' => '10 tablet', 'dosage' => '3 × 1 tablet', 'timing' => 'Sesudah makan'],
         ]];
@@ -88,7 +88,7 @@ class OperationsTest extends TestCase
         $this->actingAs($doctor->user)->post("/petugas/pemeriksaan/{$rudi->queue_id}/konfirmasi", $exam)->assertRedirect('/petugas');
         $order = $rudi->pharmacyOrder()->firstOrFail();
 
-        // The desk sees the prescription's status, never its contents.
+        // Meja petugas melihat status resep, tidak pernah isinya.
         $this->actingAs($this->staff->user)->get('/petugas')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('stats.examined', 1)
             ->where('flow.visits.0.number', 'A-002')
@@ -101,7 +101,7 @@ class OperationsTest extends TestCase
             ->where('history', fn ($rows) => collect($rows)->contains('activity', 'Pemeriksaan dikonfirmasi dokter')));
         $this->post("/petugas/farmasi/{$order->pharmacy_order_id}/lanjut")->assertForbidden();
 
-        // Pharmacy staff tick each step's checklist before moving the prescription on.
+        // Petugas farmasi mencentang checklist tiap langkah sebelum memajukan resep.
         $pharmacist = Staff::factory()->create(['full_name' => 'Apt. Dinda', 'work_unit' => 'Farmasi']);
         $this->actingAs($pharmacist->user)->from('/petugas');
         $this->post("/petugas/farmasi/{$order->pharmacy_order_id}/lanjut", ['checks' => ['identity']]);
@@ -142,13 +142,13 @@ class OperationsTest extends TestCase
         $fast = $this->booked('Rudi Hartono');
         $late = $this->booked('Ratna Sari');
 
-        $queues->checkIn($slow, $this->staff);                       // 08.30, before the 08.45 deadline
+        $queues->checkIn($slow, $this->staff);                       // 08.30, sebelum batas 08.45
         $queues->checkIn($fast, $this->staff);
         $this->travel(10)->minutes();
         $queues->callNext($this->doctor, self::TODAY, $this->staff);  // Agus waited 10 minutes
         $queues->completeConsultation($slow, $this->staff);
         $this->travel(30)->minutes();
-        $queues->checkIn($late, $this->staff);                       // 09.10, after the deadline
+        $queues->checkIn($late, $this->staff);                       // 09.10, setelah batas
         $queues->callNext($this->doctor, self::TODAY, $this->staff);  // Rudi waited 40 minutes
 
         $report = app(ServiceInsights::class)->report(self::TODAY);
@@ -193,7 +193,7 @@ class OperationsTest extends TestCase
 
         $this->post('/masuk', ['username' => 'siti', 'password' => config('hytrack.demo_password')])->assertRedirect('/');
 
-        // Three patients wait behind A-023, so the next ticket is A-027.
+        // Tiga pasien menunggu di belakang A-023, jadi tiket berikutnya A-027.
         $ticket = app(QueueService::class)->book($siti->patient, $rina, self::TODAY);
         app(QueueService::class)->checkIn($ticket);
 

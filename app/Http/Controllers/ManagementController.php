@@ -13,14 +13,14 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Service Insights: aggregate waiting-time and performance figures. */
+/** Ringkasan layanan: angka gabungan waktu tunggu dan kinerja pelayanan. */
 class ManagementController extends Controller
 {
     public function index(Request $request, ServiceInsights $insights): Response|JsonResponse
     {
         [$date, $clinicId] = $this->filters($request);
 
-        // Today plus the most recent service dates that have tickets.
+        // Hari ini ditambah tanggal layanan terakhir yang punya tiket.
         $dates = Queue::where('service_date', '<', HospitalTime::today())
             ->distinct()->orderByDesc('service_date')->limit(6)->pluck('service_date')
             ->prepend(HospitalTime::today());
@@ -37,7 +37,7 @@ class ManagementController extends Controller
             'report' => $insights->report($date, $clinicId),
         ];
 
-        // The Android app reads the same figures as JSON (routes/api.php).
+        // Aplikasi Android membaca angka yang sama dalam bentuk JSON (routes/api.php).
         return $request->is('api/*') ? response()->json($props) : Inertia::render('Management', $props);
     }
 

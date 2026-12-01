@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Operational audit trail on the ticket itself, so one row in `queues` answers
- * "who booked, who confirmed the arrival, who cancelled and why".
- * Additive only: every new column is nullable and existing rows keep working.
+ * Jejak audit operasional langsung di tiketnya, sehingga satu baris di `queues` menjawab
+ * "siapa yang booking, siapa yang mengonfirmasi kedatangan, siapa yang membatalkan dan kenapa".
+ * Hanya menambah: setiap kolom baru boleh null dan data yang sudah ada tetap berfungsi.
  */
 return new class extends Migration
 {
@@ -16,15 +16,15 @@ return new class extends Migration
     {
         Schema::table('queues', function (Blueprint $table) {
             $table->dateTime('booked_at')->nullable()->after('queue_status');
-            // Set when staff booked for a walk-in patient; null when the patient booked in the app.
+            // Diisi saat petugas membuatkan booking untuk pasien datang langsung; null bila pasien booking di aplikasi.
             $table->unsignedInteger('booked_by_staff_id')->nullable()->after('booked_at');
-            // Staff member who confirmed the arrival, and how: qr | code (typed number).
+            // Petugas yang mengonfirmasi kedatangan, dan caranya: qr | code (nomor diketik).
             $table->unsignedInteger('checkin_by_staff_id')->nullable()->after('checkin_at');
             $table->string('checkin_method', 20)->nullable()->after('checkin_by_staff_id');
             $table->dateTime('no_show_at')->nullable()->after('called_count');
             $table->unsignedInteger('no_show_by_staff_id')->nullable()->after('no_show_at');
             $table->dateTime('cancelled_at')->nullable()->after('no_show_by_staff_id');
-            // Null with a cancelled_at means the patient cancelled the visit.
+            // Null dengan cancelled_at terisi berarti pasien sendiri yang membatalkan.
             $table->unsignedInteger('cancelled_by_staff_id')->nullable()->after('cancelled_at');
             $table->string('cancel_reason')->nullable()->after('cancelled_by_staff_id');
 
@@ -35,7 +35,7 @@ return new class extends Migration
             $table->index(['service_date', 'polyclinic_id']);
         });
 
-        // Backfill check-ins recorded before this migration from the check-in stage.
+        // Mengisi data check-in lama (sebelum migrasi ini) dari tahap check-in.
         $checkIns = DB::table('patient_journeys')
             ->where('stage_order', 1)
             ->whereNotNull('updated_by_staff_id')

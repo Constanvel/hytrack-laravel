@@ -3,7 +3,7 @@ import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import type { Visit } from '@/types';
 
-/** An active visit still needs the patient's attention; finished ones do not. */
+/** Kunjungan aktif masih butuh perhatian pasien; yang sudah selesai tidak. */
 export function isActive(visit: Visit | null): visit is Visit {
   return (
     !!visit &&
@@ -19,7 +19,7 @@ export function splitRoom(room: string | null): [string, string] {
   return [name, rest.join(' · ')];
 }
 
-/** Non-background visits (form posts, navigation) currently running. Reloads are async. */
+/** Kunjungan yang bukan latar belakang (kirim formulir, navigasi) yang sedang berjalan. Reload bersifat asinkron. */
 let actionsInFlight = 0;
 let watching = false;
 function watchActions() {
@@ -33,15 +33,15 @@ function watchActions() {
   });
 }
 
-/** CSRF header for fetch() calls, from Laravel's XSRF-TOKEN cookie (as Inertia does). */
+/** Header CSRF untuk pemanggilan fetch(), dari cookie XSRF-TOKEN Laravel (seperti yang dilakukan Inertia). */
 export function csrfHeader(): Record<string, string> {
   const token = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1];
   return token ? { 'X-XSRF-TOKEN': decodeURIComponent(token) } : {};
 }
 
 /**
- * POSTs JSON and returns the server's answer directly, without session flash data, so the
- * result cannot be picked up by a background refresh. Used by the check-in scanner.
+ * Mengirim POST JSON dan langsung mengembalikan jawaban server, tanpa data flash sesi, sehingga
+ * hasilnya tidak bisa diambil oleh refresh di latar belakang. Dipakai pemindai check-in.
  */
 export async function postJson<T>(
   url: string,
@@ -77,19 +77,19 @@ export async function postJson<T>(
 }
 
 /**
- * Live Queue Tracking: re-fetches the page props on an interval. This is polling,
- * not a push connection, so data can be up to `pollSeconds` old.
+ * Pelacakan antrean live: mengambil ulang props halaman secara berkala. Ini polling, bukan
+ * koneksi push, jadi data bisa tertinggal paling lama `pollSeconds`.
  */
 export function useLive() {
-  // syncedAt is the server time of the last response that arrived, so it stays put while
-  // the connection is down.
+  // syncedAt adalah jam server dari respons terakhir yang tiba, jadi nilainya tetap selama
+  // koneksi terputus.
   const { pollSeconds, syncedAt } = usePage().props;
   const [online, setOnline] = useState(true);
   useEffect(() => {
     watchActions();
     const timer = window.setInterval(() => {
-      // A refresh landing between an action and its redirect would take that action's
-      // flash message (and its session write could undo it), so wait for the next tick.
+      // Refresh yang jatuh di antara sebuah aksi dan redirect-nya akan mengambil pesan flash aksi
+      // itu (dan penulisan sesinya bisa membatalkannya), jadi tunggu giliran berikutnya.
       if (actionsInFlight > 0) return;
       router.reload({
         onSuccess: () => setOnline(true),
@@ -114,7 +114,7 @@ export function useLive() {
   return { online, syncedAt };
 }
 
-/** "● Terhubung · Diperbarui 09.12.45" or "○ Koneksi terputus · Data terakhir 09.12.45". */
+/** "● Terhubung · Diperbarui 09.12.45" atau "○ Koneksi terputus · Data terakhir 09.12.45". */
 export function syncLabel(live: { online: boolean; syncedAt: string }) {
   return live.online
     ? `● Terhubung · Diperbarui ${live.syncedAt}`
@@ -123,15 +123,15 @@ export function syncLabel(live: { online: boolean; syncedAt: string }) {
 
 export type Payload = Record<string, FormDataConvertible>;
 
-/** Runs a Laravel action and exposes whether it is still in flight. */
+/** Menjalankan aksi Laravel dan memberi tahu apakah aksinya masih berjalan. */
 export function useAction() {
   const [busy, setBusy] = useState(false);
-  // Validation errors and lost connections. Rule violations arrive as flash.error instead.
+  // Error validasi dan koneksi terputus. Pelanggaran aturan datang sebagai flash.error.
   const [error, setError] = useState('');
   const run = (
     method: 'post' | 'put' | 'delete',
     url: string,
-    // Files are sent as multipart form data automatically.
+    // File otomatis dikirim sebagai multipart form data.
     data: Payload,
     onSuccess?: () => void,
   ) =>
@@ -139,7 +139,7 @@ export function useAction() {
       method,
       data,
       preserveScroll: true,
-      // Keep local UI state (open tab, search, toggles) when the page reloads after an action.
+      // Mempertahankan state UI lokal (tab terbuka, pencarian, toggle) saat halaman dimuat ulang setelah aksi.
       preserveState: true,
       onStart: () => {
         setBusy(true);

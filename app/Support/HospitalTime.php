@@ -6,8 +6,8 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * Datetimes are stored in UTC; patients and staff see hospital-local wall-clock time.
- * service_date is the hospital-local calendar date, kept as a Y-m-d string.
+ * Waktu disimpan dalam UTC; pasien dan petugas melihat jam lokal rumah sakit.
+ * service_date adalah tanggal kalender lokal rumah sakit, disimpan sebagai teks Y-m-d.
  */
 final class HospitalTime
 {
@@ -21,7 +21,7 @@ final class HospitalTime
         return self::now()->toDateString();
     }
 
-    /** A local wall-clock time on a service date, as a UTC instant for storage. */
+    /** Jam lokal pada satu tanggal layanan, diubah menjadi waktu UTC untuk disimpan. */
     public static function at(string $date, string $time): CarbonImmutable
     {
         return CarbonImmutable::parse("$date $time", config('hytrack.timezone'))->utc();
@@ -32,7 +32,7 @@ final class HospitalTime
         return $at->toImmutable()->setTimezone(config('hytrack.timezone'));
     }
 
-    /** "09.05" in hospital time, or null. */
+    /** "09.05" dalam jam rumah sakit, atau null. */
     public static function clock(?CarbonInterface $at): ?string
     {
         return $at ? self::local($at)->format('H.i') : null;

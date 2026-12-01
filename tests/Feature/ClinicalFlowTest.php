@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
-/** Figma 47:2 frames 31–37: doctor confirmation, support services and the pharmacy return path. */
+/** Figma 47:2 frame 31–37: konfirmasi dokter, layanan penunjang, dan alur pengembalian resep dari farmasi. */
 class ClinicalFlowTest extends TestCase
 {
     use RefreshDatabase;
@@ -45,7 +45,7 @@ class ClinicalFlowTest extends TestCase
         $this->pharmacist = Staff::factory()->create(['full_name' => 'Apt. Dinda', 'work_unit' => 'Farmasi']);
     }
 
-    /** A checked-in patient who is now with the doctor. */
+    /** Pasien yang sudah check-in dan sekarang sedang di dokter. */
     private function serving(string $name = 'Rudi Hartono'): Queue
     {
         $queues = app(QueueService::class);
@@ -76,12 +76,12 @@ class ClinicalFlowTest extends TestCase
         $this->assertSame('laboratory', $queue->queue_status->value);
         $this->assertSame('PNJ-'.sprintf('%03d', $support->support_request_id), $support->number());
 
-        // The doctor cannot confirm before the result is back.
+        // Dokter tidak bisa mengonfirmasi sebelum hasil penunjang kembali.
         $this->post("/petugas/pemeriksaan/{$queue->queue_id}/konfirmasi", $this->exam(['examined' => '1']));
         $this->get('/petugas')->assertInertia(fn (AssertableInertia $page) => $page
             ->hasFlash('error', 'Tunggu hasil penunjang sebelum mengonfirmasi pemeriksaan.'));
 
-        // Support staff: only status and result, never the doctor's notes or prescription.
+        // Petugas penunjang: hanya status dan hasil, tidak pernah catatan atau resep dokter.
         $this->actingAs($this->analyst->user);
         $this->get('/petugas')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('me.room', 'support')
@@ -101,7 +101,7 @@ class ClinicalFlowTest extends TestCase
         $this->post("/petugas/penunjang/{$support->support_request_id}/selesai")->assertRedirect('/petugas');
         $this->assertSame('done', $support->refresh()->status->value);
 
-        // The file is private: the desk is refused, the referring doctor may download it.
+        // File-nya privat: meja petugas ditolak, dokter perujuk boleh mengunduhnya.
         $this->actingAs($this->desk->user)->get("/petugas/penunjang/{$support->support_request_id}/hasil")->assertForbidden();
         $this->actingAs($this->physician->user)->get("/petugas/penunjang/{$support->support_request_id}/hasil")
             ->assertOk()->assertDownload('hasil-lab.pdf')->assertHeader('Cache-Control', 'no-store, private');
@@ -158,7 +158,7 @@ class ClinicalFlowTest extends TestCase
 
         $this->actingAs($this->physician->user)->post("/petugas/pemeriksaan/{$queue->queue_id}", $this->exam())->assertRedirect();
         $this->assertSame('Nyeri ulu hati.', $queue->examination()->first()->notes);
-        // Another doctor sees that the visit is being examined, not what was written.
+        // Dokter lain melihat bahwa kunjungan sedang diperiksa, bukan isi catatannya.
         $this->actingAs($other->user)->get('/petugas')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('examinations', fn ($rows) => collect($rows)->every(fn ($row) => $row['notes'] === null)));
     }

@@ -18,7 +18,7 @@ class AccessTest extends TestCase
         foreach (['/', '/kunjungan'] as $url) {
             $this->get($url)->assertRedirect('/masuk');
         }
-        // Staff and management sign in on the internal page (Figma 47:2 "Login").
+        // Petugas dan manajemen login di halaman internal (Figma 47:2 "Login").
         foreach (['/petugas', '/manajemen'] as $url) {
             $this->get($url)->assertRedirect('/masuk/internal');
         }
@@ -33,7 +33,7 @@ class AccessTest extends TestCase
         $manager = User::factory()->manager()->create();
 
         foreach ([[$patient, '/'], [$staff, '/petugas'], [$manager, '/manajemen']] as [$user, $home]) {
-            // Patients use /masuk; staff and managers only /masuk/internal with their own role.
+            // Pasien memakai /masuk; petugas dan manajer hanya /masuk/internal dengan role-nya sendiri.
             $home === '/'
                 ? $this->post('/masuk', ['username' => $user->username, 'password' => 'password'])->assertRedirect($home)
                 : $this->post('/masuk/internal', ['username' => $user->username, 'password' => 'password', 'as' => $user->role->value])->assertRedirect($home);
@@ -118,7 +118,7 @@ class AccessTest extends TestCase
             ->component('RegisterOtp')->where('phone', '+62 813 •••• 3333')->where('demoCode', null)
             ->where('resendIn', fn ($seconds) => $seconds > 40 && $seconds <= 45));
 
-        // Too early to resend, a wrong code, and a malformed one: still no account.
+        // Terlalu cepat minta kirim ulang, kode salah, dan kode tidak valid: akun tetap belum ada.
         $this->post('/daftar/verifikasi/kirim-ulang')->assertSessionHasErrors('code');
         $wrong = $code === '000000' ? '111111' : '000000';
         $this->post('/daftar/verifikasi', ['code' => $wrong])->assertSessionHasErrors(['code' => 'Kode OTP salah. Periksa kembali SMS Anda.']);
@@ -126,12 +126,12 @@ class AccessTest extends TestCase
         $this->assertGuest();
         $this->assertSame(0, User::count());
 
-        // Five wrong tries lock the code; a new code after 45 s unlocks it.
+        // Lima kali salah mengunci kode; kode baru setelah 45 detik membukanya lagi.
         foreach (range(1, 4) as $try) {
             $this->post('/daftar/verifikasi', ['code' => $wrong]);
         }
         $this->post('/daftar/verifikasi', ['code' => $code])->assertSessionHasErrors(['code' => 'Terlalu banyak percobaan. Minta kode baru.']);
-        $this->travel(61)->seconds(); // past the 45 s resend wait and the per-minute throttle
+        $this->travel(61)->seconds(); // melewati jeda kirim ulang 45 detik dan batas per menit
         $this->post('/daftar/verifikasi/kirim-ulang')->assertRedirect()->assertSessionHasNoErrors();
         $this->post('/daftar/verifikasi', ['code' => $this->sentCode()])->assertRedirect('/daftar/selesai');
         $this->assertSame(1, User::count());
@@ -188,7 +188,7 @@ class AccessTest extends TestCase
         $this->actingAs($manager)->get('/petugas')->assertForbidden();
         $this->actingAs($manager)->post('/petugas/check-in', ['code' => 'HT-000001'])->assertForbidden();
 
-        // Staff and managers opening "/" land on their own dashboard.
+        // Petugas dan manajer yang membuka "/" diarahkan ke dasbornya sendiri.
         $this->actingAs($staff)->get('/')->assertRedirect('/petugas');
         $this->actingAs($manager)->get('/')->assertRedirect('/manajemen');
     }

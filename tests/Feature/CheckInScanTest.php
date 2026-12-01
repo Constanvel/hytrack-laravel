@@ -37,13 +37,13 @@ class CheckInScanTest extends TestCase
         return app(QueueService::class)->book(Patient::factory()->create(['full_name' => 'Siti Aminah']), $this->doctor, $date);
     }
 
-    /** POSTs a code from the scanner page and returns what the page receives. */
+    /** Mengirim POST kode dari halaman pemindai dan mengembalikan apa yang diterima halaman. */
     private function scan(string $code): array
     {
         return $this->postAndFlash('/petugas/scan', ['code' => $code]);
     }
 
-    /** POSTs as the staff member from the dashboard and returns the flash the page receives. */
+    /** Mengirim POST sebagai petugas dari dasbor dan mengembalikan pesan flash yang diterima halaman. */
     private function postAndFlash(string $url, array $data): array
     {
         $this->actingAs($this->staff->user)->from('/petugas')->post($url, $data)->assertRedirect('/petugas');
@@ -73,13 +73,13 @@ class CheckInScanTest extends TestCase
         $queue->refresh();
         $this->assertSame('waiting', $queue->queue_status->value);
         $this->assertSame($this->staff->staff_id, $queue->journeys()->first()->updated_by_staff_id);
-        // The official record sits on the ticket itself: server time, staff member, method.
+        // Catatan resmi ada di tiketnya sendiri: jam server, petugas, dan metode.
         $this->assertSame($this->staff->staff_id, $queue->checkin_by_staff_id);
         $this->assertSame('qr', $queue->checkin_method);
         $this->assertSame('2026-11-04 01:30:00', $queue->checkin_at->utc()->format('Y-m-d H:i:s'));
 
-        // The same QR an hour later shows "Sudah check-in" with the original time, and a
-        // second confirmation records nothing.
+        // QR yang sama satu jam kemudian menampilkan "Sudah check-in" dengan jam aslinya, dan
+        // konfirmasi kedua tidak mencatat apa pun.
         $this->travel(1)->hours();
         $again = $this->scan($payload)['scan'];
         $this->assertSame('checked_in', $again['state']);
@@ -100,7 +100,7 @@ class CheckInScanTest extends TestCase
 
         $forged = substr($payload, 0, -1).(str_ends_with($payload, '0') ? '1' : '0');
         $this->assertStringStartsWith('QR tidak valid', $this->scan($forged)['error']);
-        // A signature for another date does not fit this ticket's session.
+        // Tanda tangan untuk tanggal lain tidak cocok dengan sesi tiket ini.
         $otherDay = str_replace('.20261104.', '.20261105.', $payload);
         $this->assertStringStartsWith('QR tidak valid', $this->scan($otherDay)['error']);
         $this->assertSame('Kode tidak dikenali. Pindai QR tiket HyTrack atau ketik nomor check-in.', $this->scan('https://contoh.id')['error']);

@@ -28,8 +28,8 @@ const ROOM_LABEL: Record<Room, string> = {
 };
 
 /**
- * Figma 47:2 frame 11/22: the desk keeps check-in, bookings and clinic data around the
- * clinical sections; frames 31–32 show a doctor's room with the clinical sections only.
+ * Figma 47:2 frame 11/22: meja petugas memuat check-in, booking, dan data poliklinik di sekitar
+ * bagian klinis; frame 31–32 menampilkan ruang dokter yang hanya berisi bagian klinis.
  */
 export function staffSections(room: Room) {
   const clinical = [
@@ -61,15 +61,15 @@ export function DashboardShell({
   room?: Room;
   section: string;
   onSection: (section: string) => void;
-  /** Replaces the connection line (management: "Pembaruan terakhir …"). */
+  /** Pengganti baris status koneksi (manajemen: "Pembaruan terakhir …"). */
   status?: string;
   children: ReactNode;
 }) {
   const { props, flash } = usePage();
   const { auth, today } = props;
   const live = useLive();
-  // Figma 43:2 frames 18 and 21–23 list five staff sections; booking and clinic
-  // data are existing PRD features without a frame, so they follow those five.
+  // Figma 43:2 frame 18 dan 21–23 berisi lima bagian petugas; booking dan data poliklinik
+  // adalah fitur PRD yang sudah ada tanpa frame, jadi diletakkan setelah kelima bagian itu.
   const items = management
     ? ['Ringkasan layanan', 'Waktu tunggu', 'Kinerja poliklinik', 'Laporan']
     : staffSections(room);
@@ -91,7 +91,7 @@ export function DashboardShell({
             </button>
           ))}
         </nav>
-        {/* "Mulai alur pasien →": every visit starts with the arrival check-in. */}
+        {/* "Mulai alur pasien →": setiap kunjungan dimulai dari check-in kedatangan. */}
         {!management && room === 'desk' && (
           <button className="sidebar-start" onClick={() => onSection(SCAN)}>
             Mulai alur pasien →
@@ -112,11 +112,11 @@ export function DashboardShell({
             {status ??
               (live.online ? `● Terhubung  ·  ${live.syncedAt.slice(0, 5)} WIB` : syncLabel(live))}
           </strong>
-          {/* Figma 43:2: the date without the weekday. */}
+          {/* Figma 43:2: tanggal tanpa nama hari. */}
           <span>{today?.replace(/^[^,]+,\s*/, '')}</span>
         </header>
         <main id="main" className="dashboard-main">
-          {/* The scanner shows its own errors next to the camera. */}
+          {/* Pemindai menampilkan error-nya sendiri di samping kamera. */}
           {flash.error && section !== SCAN && (
             <Notice tone="warning" role="alert">
               {flash.error}
@@ -129,7 +129,7 @@ export function DashboardShell({
   );
 }
 
-/** Page title with its subtitle and a pill or button on the right. */
+/** Judul halaman dengan subjudulnya dan pil atau tombol di kanan. */
 export function DashboardTitle({
   title,
   subtitle,
@@ -140,7 +140,7 @@ export function DashboardTitle({
   title: string;
   subtitle: string;
   aside?: ReactNode;
-  /** Frames 21–26: a 46px pill and a tighter subtitle. */
+  /** Frame 21–26: pil 46px dan subjudul yang lebih rapat. */
   flat?: boolean;
   className?: string;
 }) {
@@ -155,7 +155,7 @@ export function DashboardTitle({
   );
 }
 
-/** Metric card. Class names pick the accent bar (mint, slate, olive) and layout. */
+/** Kartu metrik. Nama class memilih bar aksen (mint, slate, olive) dan tata letaknya. */
 export function Stat({
   label,
   value,
@@ -178,7 +178,7 @@ export function Stat({
   );
 }
 
-/** Rows per page and the slice for the current page. */
+/** Jumlah baris per halaman dan potongan data untuk halaman saat ini. */
 export function pageOf<T>(rows: T[], page: number, size: number) {
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const current = Math.min(page, pages);
@@ -203,7 +203,7 @@ export function Pager({
   onPage: (page: number) => void;
 }) {
   if (pages < 2) return null;
-  // 0 marks a gap.
+  // 0 menandai celah.
   const shown =
     pages <= 5
       ? [...Array(pages).keys()].map((i) => i + 1)

@@ -10,8 +10,8 @@ use App\Http\Controllers\StaffController as Staff;
 use Illuminate\Support\Facades\Route;
 
 /*
- * JSON API for the Android app (prefix /api). Same database, services and rules as the
- * web screens; authenticated with "Authorization: Bearer <token>" from POST /api/masuk.
+ * API JSON untuk aplikasi Android (prefix /api). Database, service, dan aturannya sama dengan
+ * layar web; autentikasi memakai "Authorization: Bearer <token>" dari POST /api/masuk.
  */
 Route::post('/masuk', [AccountController::class, 'login'])->middleware('throttle:6,1');
 Route::post('/daftar', [AccountController::class, 'register'])->middleware('throttle:6,1');
@@ -40,7 +40,7 @@ Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
         Route::delete('/pendampingan/{share}', [CompanionController::class, 'stop'])->whereNumber('share');
     });
 
-    // Staff and management area of the Android app: the web dashboards' controllers, as JSON.
+    // Area petugas dan manajemen di aplikasi Android: controller dasbor web yang sama, dalam bentuk JSON.
     Route::middleware('role:staff')->prefix('petugas')->group(function () {
         Route::get('/', [Staff::class, 'index']);
         Route::post('/scan', [StaffController::class, 'scan'])->middleware('throttle:60,1');

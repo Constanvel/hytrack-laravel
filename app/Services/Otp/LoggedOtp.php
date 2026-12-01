@@ -6,8 +6,8 @@ use App\Services\SignupVerification;
 use Illuminate\Support\Facades\Log;
 
 /**
- * No message gateway configured (WANGSAF_API_KEY empty). In demo mode the OTP screen shows
- * the code itself; otherwise the code only reaches the server log, for local testing.
+ * Implementasi OtpChannel saat belum ada gateway pesan (WANGSAF_API_KEY kosong). Di mode demo
+ * layar OTP menampilkan kodenya sendiri; selain itu kode hanya masuk ke log server, untuk uji lokal.
  */
 class LoggedOtp implements OtpChannel
 {

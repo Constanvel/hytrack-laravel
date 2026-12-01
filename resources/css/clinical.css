@@ -1,6 +1,6 @@
-/* Figma 47:2 (Manajemen): doctor, support and pharmacy screens (frames 31–37), the revised
-   flow board (21) with its stage summaries, the sidebar start button and the internal
-   sign-in. Sizes follow the 1440×960 frames. */
+/* Figma 47:2 (Manajemen): layar dokter, penunjang, dan farmasi (frame 31–37), papan alur yang
+   direvisi (21) beserta ringkasan tahapnya, tombol mulai di sidebar, dan login internal.
+   Ukuran mengikuti frame 1440×960. */
 
 /* ── Sidebar ───────────────────────────────────────────────────────────────── */
 .sidebar-start {
@@ -21,12 +21,12 @@
 .sidebar-start + .sidebar-footer {
   margin-top: 32px;
 }
-/* The desk lists nine sections; on short screens the account stays inside the green panel. */
+/* Meja petugas punya sembilan bagian; di layar pendek, akun tetap di dalam panel hijau. */
 .dashboard-sidebar {
   overflow-y: auto;
 }
 
-/* ── Shared pieces of frames 31–37 ─────────────────────────────────────────── */
+/* ── Komponen bersama frame 31–37 ─────────────────────────────────────────── */
 .cl-title .cl-title-aside {
   display: flex;
   align-items: center;
@@ -232,7 +232,7 @@
   text-align: right;
 }
 
-/* Buttons of frames 31–37: 44px, mint (secondary) or #086f65 (primary). */
+/* Tombol frame 31–37: tinggi 44px, mint (sekunder) atau #086f65 (utama). */
 .cl-button {
   min-height: 44px;
   padding: 0 20px;
@@ -273,7 +273,7 @@
 .cl-actions.wide {
   grid-template-columns: minmax(0, 1fr) 188px 366px;
 }
-/* SupportPanel renders its action row inside the columns grid. */
+/* SupportPanel merender baris aksinya di dalam grid kolom. */
 .cl-columns > .cl-actions,
 .cl-columns > .cl-right {
   grid-column: 1 / -1;
@@ -1192,7 +1192,7 @@
 
 /* ── Smaller screens ───────────────────────────────────────────────────────── */
 @media (max-width: 1199px) {
-  /* The title, patient switcher and data pill wrap instead of widening the page. */
+  /* Judul, pengganti pasien, dan pil data turun ke baris baru alih-alih melebarkan halaman. */
   .cl-title {
     flex-wrap: wrap;
   }
@@ -1206,7 +1206,7 @@
     max-width: 100%;
     min-width: 0;
   }
-  /* Frame 33's fixed 248/232px columns shrink; the status moves under the patient. */
+  /* Kolom tetap 248/232px di frame 33 menyusut; status pindah ke bawah pasien. */
   .cl-steps {
     grid-template-columns: repeat(5, minmax(120px, 1fr));
     overflow-x: auto;
@@ -1275,7 +1275,7 @@
   .internal-identity h2 {
     font-size: 30px;
   }
-  /* Four flow columns leave a few letters per line: two, then one on phones. */
+  /* Empat kolom alur hanya menyisakan beberapa huruf per baris: jadi dua kolom, lalu satu di ponsel. */
   .flow-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -1289,11 +1289,11 @@
     min-height: 0;
   }
 }
-/* Frame 31: no steps bar between the title and the patient card. */
+/* Frame 31: tanpa bar tahapan di antara judul dan kartu pasien. */
 .cl-title + .cl-patient {
   margin-top: 74px;
 }
-/* 20px between card, columns and actions; columns are 478px tall (frames 31–37). */
+/* Jarak 20px antara kartu, kolom, dan aksi; tinggi kolom 478px (frame 31–37). */
 .cl-patient + .cl-columns,
 .cl-columns + .cl-actions {
   margin-top: 4px;
@@ -1311,7 +1311,7 @@
 .cl-next.warm small {
   color: #925900;
 }
-/* Frame 33 shows three rows; longer days scroll inside the card. */
+/* Frame 33 menampilkan tiga baris; hari yang lebih panjang digulir di dalam kartu. */
 .cl-support-rows {
   max-height: 131px;
   overflow-y: auto;
@@ -1321,12 +1321,12 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* A rendered (non-floated) legend stays out of the segment grid. */
+/* Legend yang dirender biasa (tidak melayang) tetap di luar grid segmen. */
 .cl-segments legend {
   float: none;
   padding: 0;
 }
-/* #5c706c on mint is 4.39:1; one step darker keeps small text at WCAG AA. */
+/* #5c706c di atas mint hanya 4.39:1; satu tingkat lebih gelap menjaga teks kecil tetap WCAG AA. */
 .cl-file small,
 .cl-next small,
 .cl-confirmed p,

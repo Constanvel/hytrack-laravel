@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, respond, type State } from '../../resources/js/prototype/server';
 
-/** Drives the mock backend like the browser would, carrying state between requests. */
+/** Menjalankan backend tiruan seperti yang dilakukan browser, membawa state antar-request. */
 function session() {
   let state: State = initialState;
   let at = '/masuk';
@@ -66,9 +66,9 @@ describe('prototype mode', () => {
     );
     expect(visit('POST', '/petugas/scan', { code: 'x' }).flash.scan).toBeTruthy();
     expect(visit('POST', '/petugas/check-in', { code: 'x' }).flash.status).toBeTruthy();
-    expect(visit('GET', '/').url).toBe('/prototipe/petugas'); // staff never see the patient home
+    expect(visit('GET', '/').url).toBe('/prototipe/petugas'); // petugas tidak pernah melihat Beranda pasien
 
-    // Internal accounts return to their own sign-in page.
+    // Akun internal kembali ke halaman login-nya sendiri.
     expect(visit('POST', '/keluar').url).toBe('/prototipe/masuk/internal');
     visit('POST', '/masuk', { username: '0812-5550-0842' });
     let page = visit('GET', '/kunjungan');

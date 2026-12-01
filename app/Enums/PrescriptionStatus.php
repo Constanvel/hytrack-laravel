@@ -6,11 +6,11 @@ enum PrescriptionStatus: string
 {
     case Received = 'received';
     case Preparing = 'preparing';
-    // Kept for rows written before Figma 47:2; the pharmacy flow no longer stops here.
+    // Disimpan untuk data lama sebelum Figma 47:2; alur farmasi sekarang tidak berhenti di tahap ini.
     case Checking = 'checking';
     case Ready = 'ready';
     case Completed = 'completed';
-    // Sent back to the prescribing doctor; the doctor's new confirmation reopens it.
+    // Resep dikembalikan ke dokter penulis resep; konfirmasi baru dari dokter membukanya kembali.
     case Returned = 'returned';
 
     /** Figma 47:2 frames 34–37: belum diproses → diproses → siap diambil → diserahkan. */
@@ -24,7 +24,7 @@ enum PrescriptionStatus: string
         };
     }
 
-    /** What the patient reads (Figma 43:2 frame 08). */
+    /** Teks yang dibaca pasien (Figma 43:2 frame 08). */
     public function label(): string
     {
         return match ($this) {
@@ -37,7 +37,7 @@ enum PrescriptionStatus: string
         };
     }
 
-    /** What pharmacy staff read (Figma 47:2 frame 22). */
+    /** Teks yang dibaca petugas farmasi (Figma 47:2 frame 22). */
     public function staffLabel(): string
     {
         return match ($this) {

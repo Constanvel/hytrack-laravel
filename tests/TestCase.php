@@ -15,7 +15,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Pages are registered in resources/js/pages.ts, not as one file per component.
+        // Halaman didaftarkan di resources/js/pages.ts, bukan satu file per komponen.
         config(['inertia.testing.ensure_pages_exist' => false]);
         $this->withoutVite();
         Event::listen(MessageLogged::class, function (MessageLogged $log) {
@@ -25,13 +25,13 @@ abstract class TestCase extends BaseTestCase
         });
     }
 
-    /** The OTP sent by the last sign-up step (outside demo mode it only reaches the log). */
+    /** Kode OTP yang dikirim langkah pendaftaran terakhir (di luar mode demo hanya masuk ke log). */
     protected function sentCode(): string
     {
         return $this->sentCode ?? $this->fail('No sign-up code was sent.');
     }
 
-    /** Sign-up step 1 then step 2 with the code that was sent: what a person does. */
+    /** Pendaftaran langkah 1 lalu langkah 2 dengan kode yang dikirim: seperti yang dilakukan orang. */
     protected function signUp(array $form): TestResponse
     {
         $this->post('/daftar', $form)->assertRedirect('/daftar/verifikasi');
