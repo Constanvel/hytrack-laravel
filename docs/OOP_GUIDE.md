@@ -5,13 +5,18 @@ Panduan ini menjelaskan **di mana dan mengapa** HyTrack memakai Object-Oriented 
 terpisah. Nomor baris mengikuti kode saat panduan ini ditulis; jika bergeser sedikit, cari
 nama method-nya.
 
+Semua komentar di kode HyTrack kini berbahasa Indonesia. Bagian kode yang menerapkan pilar OOP
+diberi label di komentarnya, jadi bisa dicari langsung di editor: `ENCAPSULATION` (di
+`app/Models/Queue.php`), `INHERITANCE` (di `HttpGateway`, `WhatsApp`, `GeminiChat`), `POLYMORPHISM`
+(di `OtpChannel` dan `AppServiceProvider`), dan `ABSTRACTION` (di `QueueService` dan `HttpGateway`).
+
 Daftar isi:
 
 1. [Analisis kode yang sudah ada](#1-analisis-kode-yang-sudah-ada)
-2. [Encapsulation: `Queue` menjaga status kunjungannya sendiri](#2-encapsulation)
-3. [Inheritance: `HttpGateway` sebagai induk WhatsApp dan Gemini](#3-inheritance)
-4. [Polymorphism: `OtpChannel` untuk pengiriman kode OTP](#4-polymorphism)
-5. [Abstraction: Controller cukup memanggil Service](#5-abstraction)
+2. [Encapsulation: `Queue` menjaga status kunjungannya sendiri](#2-encapsulation-pembungkusan-data)
+3. [Inheritance: `HttpGateway` sebagai induk WhatsApp dan Gemini](#3-inheritance-pewarisan)
+4. [Polymorphism: `OtpChannel` untuk pengiriman kode OTP](#4-polymorphism-banyak-bentuk)
+5. [Abstraction: Controller cukup memanggil Service](#5-abstraction-abstraksi)
 6. [UML Class Diagram](#6-uml-class-diagram)
 7. [Tabel pemetaan empat pilar OOP](#7-tabel-pemetaan)
 8. [Contoh alur eksekusi program](#8-contoh-alur-eksekusi)
@@ -64,7 +69,7 @@ perubahan di atas memperkuatnya (lihat bagian 5).
 
 ---
 
-## 2. Encapsulation
+## 2. Encapsulation (pembungkusan data)
 
 ### Pengertian sederhana
 
@@ -118,7 +123,7 @@ public function recordCheckIn(?Staff $by, ?string $method = null): void
         throw new QueueRuleException('Check-in hanya dapat dilakukan pada tanggal layanan.');
     }
 
-    // Server time, never a time sent by the browser.
+    // Jam server, tidak pernah jam yang dikirim browser (agar tidak bisa dipalsukan).
     $this->checkin_at = now();                                           // (5)
     $this->checkin_by_staff_id = $by?->staff_id;                         // (6)
     $this->checkin_method = $by ? ($method ?? 'code') : 'demo';          // (7)
@@ -142,7 +147,7 @@ Penjelasan baris penting:
 `QueueService` sekarang hanya memanggil method tersebut:
 
 ```php
-// app/Services/QueueService.php, method checkIn() (baris 126)
+// app/Services/QueueService.php, method checkIn() (baris 127)
 $queue = $this->transition($queue, QueueStatus::Waiting, function (Queue $queue) use ($by, $method) {
     $queue->recordCheckIn($by, $method);
     $this->stage($queue, JourneyStage::CheckIn, StageStatus::Done, $by);
@@ -150,11 +155,12 @@ $queue = $this->transition($queue, QueueStatus::Waiting, function (Queue $queue)
 });
 ```
 
-dan method `transition()` (baris 670) memakai `assertCanMoveTo()` + `moveTo()`:
+dan method `transition()` (baris 671) memakai `assertCanMoveTo()` + `moveTo()`:
 
 ```php
 $queue = Queue::whereKey($queue->queue_id)->lockForUpdate()->with('journeys')->firstOrFail();
-$queue->assertCanMoveTo($to);   // diperiksa sebelum $apply, yang masih melihat status lama
+// Dicek sebelum $apply, yang masih melihat status lama.
+$queue->assertCanMoveTo($to);
 $apply($queue);
 $queue->moveTo($to);
 $queue->save();
@@ -190,7 +196,7 @@ di satu method `recordCheckIn()`, dan bisa diuji tanpa database (`QueueStateTest
 
 ---
 
-## 3. Inheritance
+## 3. Inheritance (pewarisan)
 
 ### Pengertian sederhana
 
@@ -212,9 +218,9 @@ WhatsApp **adalah** sebuah gateway HTTP, Gemini **adalah** sebuah gateway HTTP (
 
 ### Lokasi
 
-- Induk: `app/Services/HttpGateway.php`, `abstract class HttpGateway` (baris 14)
-- Anak: `app/Services/WhatsApp.php` (`class WhatsApp extends HttpGateway`, baris 12) dan
-  `app/Services/GeminiChat.php` (`class GeminiChat extends HttpGateway`, baris 14)
+- Induk: `app/Services/HttpGateway.php`, `abstract class HttpGateway` (baris 16)
+- Anak: `app/Services/WhatsApp.php` (`class WhatsApp extends HttpGateway`, baris 13) dan
+  `app/Services/GeminiChat.php` (`class GeminiChat extends HttpGateway`, baris 16)
 - Method warisan: `enabled()`, `setting()`, `key()`, `request()`
 - Method yang wajib diisi anak: `service()`, `keyHeader()`
 
@@ -288,7 +294,7 @@ Penjelasan:
 `GeminiChat` juga **menimpa (override)** `enabled()` karena Gemini butuh syarat tambahan:
 
 ```php
-// app/Services/GeminiChat.php, baris 43
+// app/Services/GeminiChat.php, baris 45
 public function enabled(): bool
 {
     return parent::enabled() && preg_match('/^gemini-[a-z0-9.-]+$/D', $this->model()) === 1;
@@ -321,7 +327,7 @@ SMS) cukup `extends HttpGateway` dan mengisi dua method.
 
 ---
 
-## 4. Polymorphism
+## 4. Polymorphism (banyak bentuk)
 
 ### Pengertian sederhana
 
@@ -475,7 +481,7 @@ ubah satu baris di `AppServiceProvider`, dan `SignupVerification` tidak disentuh
 
 ---
 
-## 5. Abstraction
+## 5. Abstraction (abstraksi)
 
 ### Pengertian sederhana
 
@@ -493,7 +499,7 @@ pasien dokter itu. Controller tidak boleh memikirkan semua itu.
 
 | Lapisan abstraksi | File                                                     | Yang disembunyikan                                   |
 | ----------------- | -------------------------------------------------------- | ---------------------------------------------------- |
-| Service           | `app/Services/QueueService.php` (`checkIn()`, baris 126) | Transaksi, lock, aturan, tahap, notifikasi, estimasi |
+| Service           | `app/Services/QueueService.php` (`checkIn()`, baris 127) | Transaksi, lock, aturan, tahap, notifikasi, estimasi |
 | Abstract class    | `app/Services/HttpGateway.php`                           | Header, key, timeout API luar                        |
 | Interface         | `app/Services/Otp/OtpChannel.php`                        | Cara kode OTP sampai ke pasien                       |
 | Model method      | `app/Models/Queue.php` (`recordCheckIn()`, dll.)         | Kolom mana yang diisi dan aturan validasinya         |
