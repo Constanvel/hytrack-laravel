@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -12,7 +11,7 @@ use Illuminate\Support\Facades\Log;
  * few chat messages and the question, with long digit runs and e-mail addresses masked.
  * Any failure returns null so the caller can fall back to the rule-based reply.
  */
-class GeminiChat
+class GeminiChat extends HttpGateway
 {
     private const RULES = <<<'TXT'
         Kamu adalah Hya, asisten layanan pasien di aplikasi HyTrack milik %s.
@@ -30,17 +29,25 @@ class GeminiChat
         %s
         TXT;
 
-    /** True when a key and a valid model name are configured, so Hya can call Gemini. */
-    public function enabled(): bool
+    protected function service(): string
     {
-        return trim((string) config('services.gemini.key')) !== ''
-            && preg_match('/^gemini-[a-z0-9.-]+$/D', $this->model()) === 1;
+        return 'gemini';
     }
 
-    /** Trimmed: a value pasted or piped into the host's settings often ends with a newline. */
+    protected function keyHeader(): string
+    {
+        return 'x-goog-api-key';
+    }
+
+    /** Overrides HttpGateway: Gemini also needs a valid model name, not only a key. */
+    public function enabled(): bool
+    {
+        return parent::enabled() && preg_match('/^gemini-[a-z0-9.-]+$/D', $this->model()) === 1;
+    }
+
     private function model(): string
     {
-        return trim((string) config('services.gemini.model'));
+        return $this->setting('model');
     }
 
     /**
@@ -65,10 +72,7 @@ class GeminiChat
         $started = hrtime(true);
         $elapsed = fn () => (int) ((hrtime(true) - $started) / 1_000_000);
         try {
-            $response = Http::acceptJson()
-                ->withHeader('x-goog-api-key', trim((string) config('services.gemini.key')))
-                ->connectTimeout(3)
-                ->timeout(8)
+            $response = $this->request(8)
                 ->post('https://generativelanguage.googleapis.com/v1beta/models/'.$this->model().':generateContent', [
                     'systemInstruction' => ['parts' => [[
                         'text' => sprintf(self::RULES, config('hytrack.hospital'), '- '.implode("\n- ", $facts)),

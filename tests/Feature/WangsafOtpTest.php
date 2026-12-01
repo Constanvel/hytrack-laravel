@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\Otp\LoggedOtp;
+use App\Services\Otp\OtpChannel;
+use App\Services\Otp\WhatsAppOtp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Log\Events\MessageLogged;
@@ -94,6 +97,14 @@ class WangsafOtpTest extends TestCase
         $this->travel(61)->seconds();
         $this->post('/daftar/verifikasi/kirim-ulang')->assertSessionHasErrors('code');
         Http::assertSentCount(5);
+    }
+
+    public function test_the_otp_channel_follows_the_wangsaf_key(): void
+    {
+        $this->assertInstanceOf(WhatsAppOtp::class, app(OtpChannel::class));
+
+        config(['services.wangsaf.key' => '']);
+        $this->assertInstanceOf(LoggedOtp::class, app(OtpChannel::class));
     }
 
     public function test_the_android_api_gets_the_code_by_whatsapp_too(): void
