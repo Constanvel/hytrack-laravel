@@ -48,7 +48,7 @@ class QueueServiceTest extends TestCase
         $this->assertSame('A-001', $queue->queue_number);
         $this->assertSame(QueueStatus::Booked, $queue->queue_status);
         $this->assertSame(['Check-in', 'Pemeriksaan dokter', 'Laboratorium', 'Farmasi'], $queue->journeys->pluck('stage_name')->all());
-        // Derived from the doctor's 09.00 start, so it can never contradict the schedule.
+        // Dihitung dari jam mulai dokter 09.00, jadi tidak mungkin bertentangan dengan jadwal.
         $this->assertSame('08.45', HospitalTime::clock($queue->checkin_deadline));
         $this->assertSame('08.20', HospitalTime::clock($queue->recommended_departure_time));
         $this->assertSame('booked', $queue->notifications()->value('trigger_type'));
@@ -147,7 +147,7 @@ class QueueServiceTest extends TestCase
         $this->assertFalse(CompanionShare::live()->exists());
         $this->assertContains('medicine_ready', $queue->notifications()->pluck('trigger_type')->all());
 
-        // A finished visit no longer blocks a new booking.
+        // Kunjungan yang sudah selesai tidak lagi menghalangi booking baru.
         $this->assertSame(QueueStatus::Booked, $this->queues->book($patient, $this->doctor, self::TODAY)->queue_status);
     }
 
@@ -207,7 +207,7 @@ class QueueServiceTest extends TestCase
             $this->travel(1)->minutes();
         }
 
-        // Nobody has been examined yet: the default of 5 minutes per patient applies.
+        // Belum ada yang diperiksa: berlaku nilai bawaan 5 menit per pasien.
         $this->assertSame(5, $waiting->refresh()->estimated_wait_minutes);
         $this->assertSame(10, $behind->refresh()->estimated_wait_minutes);
 
@@ -215,7 +215,7 @@ class QueueServiceTest extends TestCase
         $this->travel(12)->minutes();
         $this->queues->completeConsultation($served);
 
-        // One patient ahead of $behind, and consultations now take 12 minutes.
+        // Satu pasien di depan $behind, dan pemeriksaan sekarang memakan 12 menit.
         $this->assertSame(12, $behind->refresh()->estimated_wait_minutes);
         $this->assertNotNull($behind->last_synced_at);
     }

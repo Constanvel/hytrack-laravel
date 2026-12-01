@@ -9,8 +9,8 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
-        <!-- Real row-lock races on MySQL, in the separate hytrack_laravel_test database:
-             run with: php artisan test (testsuite MySQL) -->
+        <!-- Balapan row lock sungguhan di MySQL, pada database terpisah hytrack_laravel_test:
+             jalankan dengan: php artisan test (testsuite MySQL) -->
         <testsuite name="MySQL">
             <directory>tests/MySql</directory>
         </testsuite>

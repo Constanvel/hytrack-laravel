@@ -17,12 +17,12 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * Real concurrency on MySQL (row locks are what is being tested; SQLite cannot show it).
- * Runs against its own database, hytrack_laravel_test, never hytrack_laravel:
+ * Konkurensi sungguhan di MySQL (yang diuji adalah row lock; SQLite tidak bisa menunjukkannya).
+ * Berjalan pada database sendiri, hytrack_laravel_test, tidak pernah hytrack_laravel:
  *
  *   php artisan test --testsuite=MySQL
  *
- * Skipped when MySQL is not running.
+ * Dilewati bila MySQL tidak berjalan.
  */
 class BookingRaceTest extends TestCase
 {
@@ -47,7 +47,7 @@ class BookingRaceTest extends TestCase
         DB::purge('mysql');
         Artisan::call('migrate', ['--force' => true]);
 
-        // Start every run from empty tables, in this test database only.
+        // Setiap run dimulai dari tabel kosong, hanya di database tes ini.
         $this->assertSame(self::DATABASE, DB::connection()->getDatabaseName());
         Schema::disableForeignKeyConstraints();
         foreach (['notifications', 'companion_shares', 'pharmacy_orders', 'patient_journeys', 'queues', 'doctors', 'polyclinics', 'patients', 'staff', 'users'] as $table) {
@@ -71,7 +71,7 @@ class BookingRaceTest extends TestCase
     public function test_one_patient_double_submitting_gets_one_ticket(): void
     {
         $patient = $this->patient();
-        // Two different doctors, so only the patient lock stands between the two requests.
+        // Dua dokter berbeda, jadi hanya lock pasien yang memisahkan kedua request.
         $results = $this->race([[$patient, $this->doctor()], [$patient, $this->doctor()]], quota: 30);
 
         $this->assertCount(1, array_filter($results, fn (array $result) => $result['ok']));
@@ -82,7 +82,7 @@ class BookingRaceTest extends TestCase
     /** @param list<array{Patient, Doctor}> $attempts */
     private function race(array $attempts, int $quota): array
     {
-        // Workers boot (several seconds on Windows) and connect first; then all start at once.
+        // Worker menyala (beberapa detik di Windows) dan terhubung dulu; lalu semuanya mulai bersamaan.
         $barrier = storage_path('framework/testing/race-'.bin2hex(random_bytes(4)));
         mkdir($barrier, 0777, true);
         $env = [
@@ -126,7 +126,7 @@ class BookingRaceTest extends TestCase
 
     private function doctor(): Doctor
     {
-        // Practice ends at midnight so the race can run at any time of day.
+        // Praktik berakhir tengah malam agar balapan bisa dijalankan kapan saja.
         return Doctor::factory()->create([
             'polyclinic_id' => Polyclinic::factory()->create()->polyclinic_id,
             'schedule_start' => '23:58:00',

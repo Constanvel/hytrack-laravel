@@ -1,10 +1,10 @@
 <?php
 
 /*
- * Prepares the separate MySQL test database for the operational end-to-end test:
- * creates it if needed, applies the migrations, empties its tables and seeds demo data.
- * Refuses to touch any database whose name does not end in "_test", so the application
- * database (hytrack_laravel) is never reset by tests.
+ * Menyiapkan database tes MySQL terpisah untuk tes end-to-end mode operasional: membuatnya bila
+ * perlu, menjalankan migrasi, mengosongkan tabel, dan mengisi data demo. Menolak menyentuh
+ * database yang namanya tidak berakhiran "_test", jadi database aplikasi (hytrack_laravel)
+ * tidak pernah direset oleh tes.
  *
  *   DB_DATABASE=hytrack_laravel_test php tests/MySql/reset-test-database.php
  */

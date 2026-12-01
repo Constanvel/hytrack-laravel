@@ -39,7 +39,7 @@ class CompanionInvitationTest extends TestCase
         return app(QueueService::class)->book(($user ?? $this->patient)->patient, $this->doctor, self::TODAY);
     }
 
-    /** Sends an invitation as the patient and returns the token from the one-time link. */
+    /** Mengirim undangan sebagai pasien dan mengembalikan token dari tautan sekali pakai. */
     private function invite(?User $user = null): string
     {
         $this->actingAs($user ?? $this->patient)->from('/pendamping')->post('/pendamping')->assertRedirect('/pendamping');
@@ -61,14 +61,14 @@ class CompanionInvitationTest extends TestCase
         $queue = $this->book();
         $token = $this->invite();
 
-        // Only the hash is stored, and the invitation waits for acceptance.
+        // Yang disimpan hanya hash-nya, dan undangan menunggu diterima.
         $share = CompanionShare::sole();
         $this->assertSame(hash('sha256', $token), $share->access_token_hash);
         $this->assertStringNotContainsString($token, json_encode($share->getAttributes()));
         $this->assertSame(InvitationStatus::Pending, $share->status);
         $this->assertSame('2026-11-04 16:59:59', $share->expires_at->toDateTimeString()); // 23.59 WIB in UTC
 
-        // A guest is asked to sign in and comes back to the invitation afterwards.
+        // Tamu diminta login lalu kembali ke undangan setelahnya.
         auth()->logout();
         $this->get('/pantauan/'.$token)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
             ->component('CompanionInvite')->where('invite.patientName', 'Siti A.')->where('canAccept', false));
@@ -80,7 +80,7 @@ class CompanionInvitationTest extends TestCase
         $this->assertSame(InvitationStatus::Accepted, $share->refresh()->status);
         $this->assertSame($companion->user_id, $share->companion_user_id);
 
-        // Progress, place and the real journey; no full name, check-in code or doctor.
+        // Progres, tempat, dan perjalanan yang sebenarnya; tanpa nama lengkap, kode check-in, atau dokter.
         $response = $this->get('/pendampingan/'.$share->share_id)->assertOk();
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->component('CompanionDashboard')
@@ -96,7 +96,7 @@ class CompanionInvitationTest extends TestCase
             ->missing('progress.doctor'));
         $this->assertStringNotContainsString('Aminah', $response->getContent());
 
-        // Check-in by staff shows up as a finished stage.
+        // Check-in oleh petugas tampil sebagai tahap yang selesai.
         app(QueueService::class)->checkIn($queue, Staff::factory()->create());
         $this->get('/pendampingan/'.$share->share_id)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('progress.checkedInAt', '08.00')
@@ -105,7 +105,7 @@ class CompanionInvitationTest extends TestCase
             ->where('progress.next', 'pemeriksaan dokter')
             ->where('progress.place', 'Poli '.$this->doctor->polyclinic->polyclinic_name));
 
-        // The link is spent: nobody else can use it, not even to look.
+        // Tautannya sudah terpakai: tidak ada orang lain yang bisa memakainya, bahkan untuk melihat.
         $this->actingAs($this->companion('Orang Lain'))->get('/pantauan/'.$token)->assertNotFound();
         $this->post('/pantauan/'.$token)->assertNotFound();
     }
@@ -122,7 +122,7 @@ class CompanionInvitationTest extends TestCase
         $this->actingAs($ahmad)->post('/pantauan/'.$first);
         $this->actingAs($rudi)->post('/pantauan/'.$second);
 
-        // Ahmad also accompanies another patient through that patient's own invitation.
+        // Ahmad juga mendampingi pasien lain lewat undangan milik pasien itu sendiri.
         $other = Patient::factory()->create(['full_name' => 'Budi Santoso'])->user;
         $this->book($other);
         $third = $this->invite($other);
@@ -132,7 +132,7 @@ class CompanionInvitationTest extends TestCase
             ->component('CompanionList')->has('patients', 2));
         $this->actingAs($rudi)->get('/pendampingan')->assertInertia(fn (AssertableInertia $page) => $page->has('patients', 1));
 
-        // The patient sees both companions by name and status.
+        // Pasien melihat kedua pendamping beserta nama dan statusnya.
         $this->actingAs($this->patient)->get('/pendamping')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('invitations', 2)
             ->where('invitations.0.companion', 'Rudi H.')
@@ -147,13 +147,13 @@ class CompanionInvitationTest extends TestCase
         $this->actingAs($ahmad)->post('/pantauan/'.$token);
         $share = CompanionShare::sole();
 
-        // Another account cannot open Ahmad's invitation by id, and nobody can accept their own.
+        // Akun lain tidak bisa membuka undangan Ahmad lewat id, dan tidak ada yang bisa menerima undangannya sendiri.
         $this->actingAs($this->companion('Rudi Hartono'))->get('/pendampingan/'.$share->share_id)->assertNotFound();
         $ownToken = $this->invite();
         $this->actingAs($this->patient)->post('/pantauan/'.$ownToken)->assertRedirect();
         $this->assertSame(InvitationStatus::Pending, CompanionShare::latest('share_id')->first()->status);
 
-        // Staff accounts cannot accept invitations.
+        // Akun petugas tidak bisa menerima undangan.
         $this->actingAs(Staff::factory()->create()->user)->post('/pantauan/'.$ownToken)->assertForbidden();
     }
 
@@ -170,7 +170,7 @@ class CompanionInvitationTest extends TestCase
         $this->actingAs($ahmad)->get('/pendampingan/'.$share->share_id)->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page->where('progress', null)->where('ended', 'Dicabut'));
 
-        // A new invitation for the same visit; it ends when the visit is cancelled.
+        // Undangan baru untuk kunjungan yang sama; berakhir saat kunjungan dibatalkan.
         $again = $this->invite();
         $this->actingAs($ahmad)->post('/pantauan/'.$again);
         app(QueueService::class)->cancel($queue);
@@ -202,7 +202,7 @@ class CompanionInvitationTest extends TestCase
     public function test_signing_in_as_companion_opens_the_followed_visit(): void
     {
         $companion = $this->companion();
-        // Nothing followed yet: the companion list explains how to start.
+        // Belum ada yang diikuti: daftar pendamping menjelaskan cara memulainya.
         $this->post('/masuk', ['username' => $companion->username, 'password' => 'password', 'as' => 'companion'])
             ->assertRedirect('/pendampingan');
         $this->post('/keluar');
@@ -212,11 +212,11 @@ class CompanionInvitationTest extends TestCase
         $this->actingAs($companion)->post('/pantauan/'.$token);
         $this->post('/keluar');
 
-        // One followed visit opens directly; "Pasien" still lands on the patient home.
+        // Satu kunjungan yang diikuti langsung terbuka; pilihan "Pasien" tetap ke Beranda pasien.
         $share = CompanionShare::sole();
         $this->post('/masuk', ['username' => $companion->username, 'password' => 'password', 'as' => 'companion'])
             ->assertRedirect('/pendampingan/'.$share->share_id);
-        // The choice lasts for the session: reopening the app returns to the followed visit.
+        // Pilihan bertahan selama sesi: membuka ulang aplikasi kembali ke kunjungan yang diikuti.
         $this->get('/')->assertRedirect('/pendampingan/'.$share->share_id);
         $share->update(['status' => InvitationStatus::Revoked]);
         $this->get('/')->assertOk()->assertInertia(fn ($page) => $page->component('Home'));
@@ -229,7 +229,7 @@ class CompanionInvitationTest extends TestCase
         $this->post('/masuk', ['username' => $companion->username, 'password' => 'password', 'as' => 'staff'])
             ->assertSessionHasErrors('as');
 
-        // Staff accounts cannot use the patient sign-in at all, whatever they choose.
+        // Akun petugas sama sekali tidak bisa memakai login pasien, apa pun pilihannya.
         $staff = Staff::factory()->create()->user;
         $this->post('/masuk', ['username' => $staff->username, 'password' => 'password', 'as' => 'companion'])
             ->assertSessionHasErrors(['username' => 'Akun petugas dan manajemen masuk melalui halaman masuk internal.']);

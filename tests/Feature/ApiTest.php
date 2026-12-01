@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-/** The Android app's API runs the same rules as the web screens. */
+/** API aplikasi Android menjalankan aturan yang sama dengan layar web. */
 class ApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -31,8 +31,8 @@ class ApiTest extends TestCase
     }
 
     /**
-     * Requests with this bearer token. Guards keep their user between requests of one test
-     * process (unlike real requests), so they are reset whenever the token changes.
+     * Request dengan bearer token ini. Guard menyimpan user-nya antar-request dalam satu proses tes
+     * (berbeda dengan request sungguhan), jadi guard direset setiap kali token berganti.
      */
     private function as(?string $token): static
     {
@@ -72,7 +72,7 @@ class ApiTest extends TestCase
         $token = $this->postJson('/api/daftar/verifikasi', ['signup' => $signup, 'code' => $this->sentCode()])
             ->assertOk()->assertJson(['phone' => '+62 813 •••• 3333', 'account' => ['role' => 'patient']])->json('token');
         $this->as($token)->getJson('/api/akun')->assertOk();
-        // A verified sign-up cannot be replayed.
+        // Pendaftaran yang sudah diverifikasi tidak bisa diulang.
         $this->as(null)->postJson('/api/daftar/verifikasi', ['signup' => $signup, 'code' => '123456'])->assertUnprocessable();
         $this->postJson('/api/daftar', $form)->assertUnprocessable()->assertJsonValidationErrors('phone');
     }
@@ -126,7 +126,7 @@ class ApiTest extends TestCase
         $this->as($token)->postJson('/api/petugas/scan', ['code' => $payload])->assertOk()
             ->assertJsonPath('ticket.ticket', $queue->queue_number);
         $this->as($token)->postJson('/api/petugas/check-in', ['code' => $payload])->assertOk();
-        // A second scan shows the ticket as already checked in; a second check-in is refused.
+        // Pindaian kedua menampilkan tiket sebagai sudah check-in; check-in kedua ditolak.
         $this->as($token)->postJson('/api/petugas/scan', ['code' => $payload])->assertOk()
             ->assertJsonPath('ticket.state', 'checked_in')
             ->assertJsonPath('ticket.checkedInBy', $staff->full_name);

@@ -72,7 +72,7 @@ class PatientFlowTest extends TestCase
             ->where('doctors.0.time', '09.00–12.00')
             ->where('doctors.0.days.'.self::TODAY.'.quota', 30));
 
-        // A reported delay only lengthens today's estimate.
+        // Keterlambatan yang dilaporkan hanya memperpanjang estimasi hari ini.
         $this->doctor->forceFill(['delay_minutes' => 20])->save();
         $this->get('/dokter?poli='.$this->doctor->polyclinic_id)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('doctors.0.days.'.self::TODAY.'.wait', '20–30')
@@ -95,7 +95,7 @@ class PatientFlowTest extends TestCase
             ->where('visit.checkInCode', 'HT-000001')
             ->where('visit.companionActive', false));
 
-        // A second active visit is refused with a message, not an error page.
+        // Kunjungan aktif kedua ditolak dengan pesan, bukan halaman error.
         $this->from('/dokter')
             ->post('/kunjungan', ['doctor_id' => $this->doctor->doctor_id, 'date' => self::TODAY])
             ->assertRedirect('/dokter');
@@ -122,7 +122,7 @@ class PatientFlowTest extends TestCase
             $this->assertSame($stage, $queue->refresh()->queue_status->value);
         }
 
-        // Medicine cannot be handed over before it is ready.
+        // Obat tidak bisa diserahkan sebelum siap.
         $this->simulate('picked-up');
         $this->assertSame('pharmacy', $queue->refresh()->queue_status->value);
 
@@ -189,11 +189,11 @@ class PatientFlowTest extends TestCase
         config(['services.gemini.key' => 'test-key', 'services.gemini.model' => 'gemini-3.5-flash-lite']);
         $this->get('/hya')->assertInertia(fn (AssertableInertia $page) => $page->where('aiGuide', true));
 
-        // A trailing newline from the host's settings is ignored.
+        // Baris baru (enter) di ujung nilai dari pengaturan hosting diabaikan.
         config(['services.gemini.model' => "gemini-3.1-flash-lite\r\n"]);
         $this->get('/hya')->assertInertia(fn (AssertableInertia $page) => $page->where('aiGuide', true));
 
-        // An invalid model name is never called, so the page must not claim AI either.
+        // Nama model yang tidak valid tidak pernah dipanggil, jadi halaman juga tidak boleh mengaku memakai AI.
         config(['services.gemini.model' => 'not-a-model']);
         $this->get('/hya')->assertInertia(fn (AssertableInertia $page) => $page->where('aiGuide', false));
     }
@@ -211,7 +211,7 @@ class PatientFlowTest extends TestCase
         $queue = $this->book();
         $this->assertStringContainsString('belum check-in', $ask('Kapan giliran saya?'));
 
-        // Two patients arrive first, so Hya reports two people ahead.
+        // Dua pasien datang lebih dulu, jadi Hya melaporkan dua orang di depan.
         foreach (range(1, 2) as $ahead) {
             app(QueueService::class)->checkIn(app(QueueService::class)->book(Patient::factory()->create(), $this->doctor, self::TODAY));
             $this->travel(1)->minutes();
@@ -244,7 +244,7 @@ class PatientFlowTest extends TestCase
         ]);
         $queue = $this->book();
 
-        // Medical questions never reach the AI.
+        // Pertanyaan medis tidak pernah sampai ke AI.
         $this->postJson('/hya', ['question' => 'Berapa dosis obat?'])
             ->assertOk()->assertJson(['ai' => false])
             ->assertJsonPath('reply', fn (string $reply) => str_contains($reply, 'tenaga kesehatan'));
@@ -266,20 +266,20 @@ class PatientFlowTest extends TestCase
             $contents = $request['contents'];
 
             return $request->hasHeader('x-goog-api-key', 'test-key')
-                // Facts from the database: ticket, status, deadline.
+                // Fakta dari database: tiket, status, batas waktu.
                 && str_contains($rules, $queue->queue_number)
                 && str_contains($rules, 'Belum check-in')
                 && str_contains($rules, 'Batas check-in pukul 08.45')
-                // Conversation in Gemini's roles, ending with the masked question.
+                // Percakapan dalam role milik Gemini, diakhiri pertanyaan yang sudah disamarkan.
                 && array_column($contents, 'role') === ['user', 'model', 'user']
                 && $contents[2]['parts'][0]['text'] === 'Nomor saya [nomor], boleh ke kantin dulu?'
-                // Nothing that identifies the patient.
+                // Tidak ada yang bisa mengidentifikasi pasien.
                 && ! str_contains($request->body(), 'Siti')
                 && ! str_contains($request->body(), '5550')
                 && ! str_contains($request->body(), $queue->checkInCode());
         });
 
-        // Gemini refuses (403): the fixed rules answer instead.
+        // Gemini menolak (403): aturan tetap yang menjawab.
         $this->postJson('/hya', ['question' => 'Bagaimana cara check-in?'])
             ->assertOk()->assertJson(['ai' => false])
             ->assertJsonPath('reply', fn (string $reply) => str_contains($reply, 'nomor check-in'));
@@ -297,7 +297,7 @@ class PatientFlowTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('history.0.role');
         $this->postJson('/hya', ['question' => 'Halo', 'history' => array_fill(0, 6, $message)])->assertOk();
 
-        // Hya's step-by-step answers can run to 2000 characters and come back as history.
+        // Jawaban langkah demi langkah dari Hya bisa sampai 2000 karakter dan kembali sebagai riwayat.
         $this->postJson('/hya', ['question' => 'Halo', 'history' => [['role' => 'assistant', 'text' => str_repeat('a', 2000)]]])->assertOk();
         $this->postJson('/hya', ['question' => 'Halo', 'history' => [['role' => 'assistant', 'text' => str_repeat('a', 2001)]]])
             ->assertUnprocessable()->assertJsonValidationErrors('history.0.text');
@@ -323,7 +323,7 @@ class PatientFlowTest extends TestCase
         $this->assertStringContainsString('Farmasi Loket F2', $ask('Ruang farmasi ada di mana?'));
         $this->assertStringContainsString('Laboratorium A-108', $ask('Lab di lantai berapa?'));
         $this->assertStringContainsString('Gedung A, lantai 2', $ask('Meja check-in di mana?'));
-        // Without a named place, the answer still follows the visit status.
+        // Tanpa menyebut tempat, jawabannya tetap mengikuti status kunjungan.
         $this->assertStringContainsString('Check-in lebih dulu', $ask('Ke ruangan mana saya harus pergi?'));
         $this->assertStringNotContainsString('Farmasi', $ask('Kapan obat saya siap?'));
     }

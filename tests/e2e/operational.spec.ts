@@ -2,10 +2,10 @@ import { test, expect, chromium, type Page } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 /*
- * The demonstration from two separate sessions, in operational mode (no demo controls):
- * the patient registers, signs out and in, takes a ticket; staff in another browser see the
- * booking, scan the QR the patient's screen shows with a (fake) camera, confirm the arrival,
- * and the patient's screen changes without a reload. Data lives in hytrack_laravel_test.
+ * Demonstrasi dari dua sesi terpisah, dalam mode operasional (tanpa kontrol demo): pasien
+ * mendaftar, logout dan login lagi, mengambil tiket; petugas di browser lain melihat booking,
+ * memindai QR yang tampil di layar pasien dengan kamera (palsu), mengonfirmasi kedatangan,
+ * dan layar pasien berubah tanpa dimuat ulang. Data disimpan di hytrack_laravel_test.
  */
 
 const PATIENT_PASSWORD = 'pasien-rahasia-9';
@@ -13,7 +13,7 @@ const STAFF_PASSWORD = 'hytrack-demo'; // seeded demo staff account "dina"
 const WIDTH = 640;
 const HEIGHT = 480;
 
-/** Patients (phone numbers) use /masuk; the staff account "dina" uses /masuk/internal. */
+/** Pasien (nomor ponsel) memakai /masuk; akun petugas "dina" memakai /masuk/internal. */
 async function signIn(page: Page, username: string, password: string) {
   const staff = /[a-z]/i.test(username);
   await page.goto(staff ? '/masuk/internal' : '/masuk');
@@ -30,8 +30,8 @@ async function skipGuide(page: Page) {
 }
 
 /**
- * Draws the QR exactly as the patient's screen shows it and writes it as a Y4M video,
- * which Chromium plays as the camera (--use-file-for-fake-video-capture).
+ * Menggambar QR persis seperti yang tampil di layar pasien dan menyimpannya sebagai video Y4M,
+ * yang diputar Chromium sebagai kamera (--use-file-for-fake-video-capture).
  */
 async function qrAsCamera(page: Page, file: string) {
   const luma = await page.locator('svg.ticket-qr').evaluate(
@@ -68,7 +68,7 @@ test('patient books in one browser, staff scan and confirm in another', async ({
   const baseURL = info.project.use.baseURL!;
   const patient = await (await browser.newContext()).newPage();
 
-  // 1. Register, sign out, sign in again with the 08 format of the same number.
+  // 1. Daftar, logout, lalu login lagi dengan format 08 dari nomor yang sama.
   await patient.goto('/daftar');
   await patient.getByLabel('Nama lengkap').fill('Rina Wulandari');
   await patient.getByLabel('Nomor ponsel').fill('+62 813-2468-1357');
@@ -76,7 +76,7 @@ test('patient books in one browser, staff scan and confirm in another', async ({
   await patient.getByLabel('Konfirmasi kata sandi').fill(PATIENT_PASSWORD);
   await patient.locator('.auth-consent input').check();
   await patient.getByRole('button', { name: 'Buat akun' }).click();
-  // Sign-up step 2/3: outside demo mode the code goes to the log (no SMS gateway yet).
+  // Pendaftaran langkah 2/3: di luar mode demo kodenya masuk ke log (belum ada gateway SMS).
   await expect(patient).toHaveURL(/\/daftar\/verifikasi$/);
   await expect(patient.getByText('+62 813 •••• 1357')).toBeVisible();
   const code = [
@@ -94,7 +94,7 @@ test('patient books in one browser, staff scan and confirm in another', async ({
   await expect(patient).toHaveURL(/\/masuk$/);
   await signIn(patient, '0813-2468-1357', PATIENT_PASSWORD);
 
-  // 2. "Mau berobat ke mana?" → doctor and date → "Ambil antrean".
+  // 2. "Mau berobat ke mana?" → dokter dan tanggal → "Ambil antrean".
   await patient.goto('/poliklinik');
   await skipGuide(patient);
   await expect(patient.getByRole('heading', { name: 'Mau berobat ke mana?' })).toBeVisible();
@@ -109,10 +109,10 @@ test('patient books in one browser, staff scan and confirm in another', async ({
   await patient.getByRole('link', { name: 'Tampilkan QR check-in' }).click();
   await skipGuide(patient);
   await expect(patient.getByText(/Belum check-in · Batas/)).toBeVisible();
-  // Operational mode: no demo button that could record an arrival.
+  // Mode operasional: tidak ada tombol demo yang bisa mencatat kedatangan.
   await expect(patient.getByText(/Simulasikan/)).toHaveCount(0);
 
-  // 3. Staff browser with a camera that sees the patient's QR.
+  // 3. Browser petugas dengan kamera yang melihat QR pasien.
   const video = info.outputPath('patient-qr.y4m');
   await qrAsCamera(patient, video);
   const staffBrowser = await chromium.launch({
@@ -128,7 +128,7 @@ test('patient books in one browser, staff scan and confirm in another', async ({
   await signIn(staff, 'dina', STAFF_PASSWORD);
   await expect(staff).toHaveURL(/\/petugas$/);
 
-  // The new booking is listed.
+  // Booking baru muncul di daftar.
   await staff.getByRole('button', { name: 'Daftar booking' }).click();
   const recent = staff.locator('.recent-bookings li').first();
   await expect(recent).toContainText(ticket);
@@ -146,10 +146,10 @@ test('patient books in one browser, staff scan and confirm in another', async ({
   await staff.getByRole('button', { name: 'Konfirmasi check-in' }).click();
   await expect(staff.locator('.scan-status')).toContainText(`${ticket} berhasil check-in pukul`);
 
-  // 5. The patient's screen changes on its own within one polling interval (3 s here).
+  // 5. Layar pasien berubah sendiri dalam satu interval polling (di sini 3 detik).
   await expect(patient.getByText(/✓ Sudah check-in pukul/)).toBeVisible({ timeout: 8000 });
 
-  // 6. The same QR again: "Sudah check-in" with the original time, nothing recorded.
+  // 6. QR yang sama lagi: "Sudah check-in" dengan jam aslinya, tidak ada yang dicatat.
   const checkedIn = (await patient.getByText(/✓ Sudah check-in pukul/).textContent())!.match(
     /\d{2}\.\d{2}/,
   )![0];
@@ -157,11 +157,11 @@ test('patient books in one browser, staff scan and confirm in another', async ({
   await expect(result).toContainText(`Sudah check-in pukul ${checkedIn}`, { timeout: 20000 });
   await expect(result).toContainText('dikonfirmasi Dina');
 
-  // 7. A patient cannot open the staff dashboard.
+  // 7. Pasien tidak bisa membuka dasbor petugas.
   await patient.goto('/petugas');
   await expect(patient.getByRole('heading', { name: 'Akses ditolak' })).toBeVisible();
 
-  // 8. Both sign out and back in: the ticket and the attendance are still there.
+  // 8. Keduanya logout lalu login lagi: tiket dan kehadirannya masih ada.
   await patient.goto('/akun');
   await patient.getByRole('button', { name: 'Keluar' }).click();
   await staff.getByRole('button', { name: 'Keluar' }).click();

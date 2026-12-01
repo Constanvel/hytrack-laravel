@@ -1,10 +1,10 @@
 <?php
 
 /*
- * One booking attempt in its own PHP process, for BookingRaceTest. Each worker boots Laravel
- * and opens its database connection, reports "ready", then waits for the shared "go" file,
- * so that all workers enter QueueService::book at the same moment.
- * Usage: php tests/MySql/book-worker.php <patient_id> <doctor_id> <Y-m-d> <barrier dir> <worker no>
+ * Satu percobaan booking di proses PHP tersendiri, untuk BookingRaceTest. Setiap worker menyalakan
+ * Laravel dan membuka koneksi database, melapor "ready", lalu menunggu file "go" bersama, sehingga
+ * semua worker masuk ke QueueService::book pada saat yang sama.
+ * Cara pakai: php tests/MySql/book-worker.php <patient_id> <doctor_id> <Y-m-d> <barrier dir> <worker no>
  */
 
 use App\Exceptions\QueueRuleException;
@@ -18,7 +18,7 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-// Never against the application database.
+// Tidak pernah dijalankan pada database aplikasi.
 if (! str_ends_with((string) config('database.connections.mysql.database'), '_test')) {
     fwrite(STDERR, "Refusing to run outside a *_test database.\n");
     exit(2);
@@ -28,7 +28,7 @@ if (! str_ends_with((string) config('database.connections.mysql.database'), '_te
 
 $patient = Patient::findOrFail($patientId);
 $doctor = Doctor::findOrFail($doctorId);
-DB::select('select 1'); // connection open before the start signal
+DB::select('select 1'); // koneksi sudah terbuka sebelum sinyal mulai
 touch("{$barrier}/ready-{$worker}");
 
 $deadline = microtime(true) + 60;

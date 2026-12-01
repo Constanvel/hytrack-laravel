@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
-/** The sign-up OTP goes out by WhatsApp through Wangsaf once WANGSAF_API_KEY is set. */
+/** Kode OTP pendaftaran dikirim lewat WhatsApp (Wangsaf) begitu WANGSAF_API_KEY diisi. */
 class WangsafOtpTest extends TestCase
 {
     use RefreshDatabase;
@@ -39,7 +39,7 @@ class WangsafOtpTest extends TestCase
         Http::fake(['https://api.wangsaf.com/*' => Http::response(['status' => $status, 'message' => 'x'])]);
     }
 
-    /** The code inside the last WhatsApp message Wangsaf was asked to send. */
+    /** Kode di dalam pesan WhatsApp terakhir yang diminta dikirim ke Wangsaf. */
     private function whatsappCode(): string
     {
         preg_match('/\b(\d{6})\b/', Http::recorded()->last()[0]['message'], $match);
@@ -75,7 +75,7 @@ class WangsafOtpTest extends TestCase
 
     public function test_a_failed_send_keeps_the_patient_on_the_form(): void
     {
-        // Wangsaf reports a wrong key as HTTP 200 with status 401 in the body.
+        // Wangsaf melaporkan key yang salah sebagai HTTP 200 dengan status 401 di body.
         $this->fakeWangsaf(401);
 
         $this->post('/daftar', self::FORM)->assertSessionHasErrors([

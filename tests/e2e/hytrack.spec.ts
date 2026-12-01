@@ -4,10 +4,10 @@ import { copyFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-// Ported from the Next.js app's tests/e2e/frontend.spec.ts. Data now comes from the
-// seeded Laravel database (demo controls on) instead of the browser-side demo store.
+// Dipindahkan dari tests/e2e/frontend.spec.ts milik aplikasi Next.js. Data sekarang datang dari
+// database Laravel yang di-seed (kontrol demo aktif), bukan dari penyimpanan demo di browser.
 
-// Every test starts from the freshly seeded snapshot written by server.mjs.
+// Setiap tes dimulai dari snapshot hasil seeding yang ditulis server.mjs.
 test.beforeEach(() =>
   copyFileSync(resolve('database/e2e-seed.sqlite'), resolve('database/e2e.sqlite')),
 );
@@ -15,7 +15,7 @@ test.beforeEach(() =>
 const password = process.env.HYTRACK_DEMO_PASSWORD ?? 'hytrack-demo';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 
-// Staff and manager accounts sign in only at /masuk/internal, choosing their own role.
+// Akun petugas dan manajer hanya login di /masuk/internal, dengan memilih role-nya sendiri.
 const INTERNAL: Record<string, 'Petugas' | 'Manajemen'> = {
   dina: 'Petugas',
   rina: 'Petugas',
@@ -59,7 +59,7 @@ test('sign-in keeps each role on its own pages', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Akses ditolak' })).toBeVisible();
 });
 
-/** Sign-up step 2/3: a wrong code is refused, then the demo code (no SMS gateway) is typed. */
+/** Pendaftaran langkah 2/3: kode salah ditolak, lalu kode demo (tanpa gateway SMS) diketik. */
 async function enterOtp(page: Page) {
   await expect(page).toHaveURL(/\/daftar\/verifikasi$/);
   await expect(page.getByRole('heading', { name: /Masukkan\s*kode OTP/ })).toBeVisible();
@@ -67,7 +67,7 @@ async function enterOtp(page: Page) {
   await expect(verify).toBeDisabled();
   const code = (await page.locator('.notice.info').textContent())!.match(/\d{6}/)![0];
   const wrong = code === '000000' ? '111111' : '000000';
-  // Pasting fills all six boxes at once.
+  // Menempel (paste) mengisi keenam kotak sekaligus.
   await page.getByLabel('Digit 1 dari 6').focus();
   await page.evaluate((text) => {
     const data = new DataTransfer();
@@ -79,7 +79,7 @@ async function enterOtp(page: Page) {
   await expect(page.getByLabel('Digit 6 dari 6')).toHaveValue(wrong[5]);
   await verify.click();
   await expect(page.locator('#otp-error')).toHaveText('Kode OTP salah. Periksa kembali SMS Anda.');
-  // Typing moves from box to box.
+  // Mengetik berpindah dari kotak ke kotak.
   await page.getByLabel('Digit 1 dari 6').focus();
   await page.keyboard.type(code);
   await verify.click();
@@ -143,14 +143,14 @@ test('sign-in and sign-up pages fit every width and pass accessibility checks', 
 
 test('the splash covers only the first load and leaves without a fixed delay', async ({ page }) => {
   const response = await page.goto('/masuk');
-  // In the first HTML, so it paints before the app bundle arrives.
+  // Ada di HTML pertama, jadi tergambar sebelum bundle aplikasi tiba.
   expect(await response!.text()).toContain('TEMAN PERJALANAN BEROBAT');
   await expect(page.locator('#splash')).toHaveCount(0, { timeout: 2000 });
-  // Page changes are Inertia visits: the document never reloads, so it never returns.
+  // Pergantian halaman adalah kunjungan Inertia: dokumen tidak pernah dimuat ulang, jadi splash tidak kembali.
   await page.getByRole('link', { name: 'Daftar sekarang' }).click();
   await expect(page).toHaveURL(/\/daftar$/);
   await expect(page.locator('#splash')).toHaveCount(0);
-  // Reduced motion: removed at once, without the sweep.
+  // Gerakan dikurangi: langsung dihapus, tanpa animasi sapuan.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/masuk');
   await expect(page.locator('#splash')).toHaveCount(0);
@@ -167,7 +167,7 @@ test('patient flow, companion revocation and pharmacy completion', async ({ page
   await expect(page.getByRole('heading', { name: 'Menunggu giliran' })).toBeVisible();
   await expect(page.locator('.connection-row')).toContainText('Terhubung');
 
-  // The invitation is accepted with the companion's own account and is single-use.
+  // Undangan diterima dengan akun milik pendamping dan hanya bisa dipakai sekali.
   await page.getByRole('link', { name: 'Bagikan ke pendamping' }).click();
   await page.getByRole('button', { name: 'Bagikan tautan aman' }).click();
   const link = (await page.locator('.share-link').textContent())!;
@@ -245,7 +245,7 @@ test('staff scanner identifies a ticket before confirming and rejects reuse', as
   await expect(staff.locator('.scan-status')).toContainText('berhasil check-in');
   await manual.fill(code);
   await staff.getByRole('button', { name: 'Cari tiket' }).click();
-  // A repeat scan shows the original check-in instead of recording it again.
+  // Pindaian ulang menampilkan check-in asli, bukan mencatatnya lagi.
   await expect(staff.locator('.scan-card.result')).toContainText('Sudah check-in pukul');
   await staff.context().close();
 });
@@ -284,7 +284,7 @@ test('staff guards, queue actions and history', async ({ page }) => {
   await page.getByRole('button', { name: 'Tidak hadir', exact: true }).click();
   await expect(page.locator('.dashboard-footnote')).toContainText('A-023 ditandai tidak hadir.');
   await page.getByRole('button', { name: 'Panggil pasien berikutnya' }).click();
-  // Only the doctor confirms (Figma 47:2); the desk sees the visit's status.
+  // Hanya dokter yang mengonfirmasi (Figma 47:2); meja petugas melihat status kunjungan.
   await page.getByRole('button', { name: 'Lihat pemeriksaan dokter' }).click();
   await expect(page.getByRole('heading', { name: 'Pasien di ruang dokter' })).toBeVisible();
   await page.getByRole('button', { name: 'Riwayat aktivitas', exact: true }).click();
@@ -419,7 +419,7 @@ for (const [width, height] of [
     for (const route of ['/', '/poliklinik', '/bantuan']) {
       await page.goto(route);
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      // A Hya card with its own portrait takes the bubble's place.
+      // Kartu Hya yang punya potret sendiri menggantikan posisi gelembung.
       if (await page.locator('.hya-help:is(.with-avatar, .large)').count()) {
         await expect(page.locator('.hya-fab')).toBeHidden();
         continue;
@@ -427,7 +427,7 @@ for (const [width, height] of [
       const fab = await page.locator('.hya-fab').boundingBox();
       const nav = await page.locator('.bottom-nav').boundingBox();
       expect(fab && nav).toBeTruthy();
-      // The plain card stops short of the bubble floating beside it (Figma 43:2 frame 04).
+      // Kartu polos berhenti sebelum gelembung yang melayang di sampingnya (Figma 43:2 frame 04).
       if (await page.locator('.hya-help').count()) {
         const card = await page.locator('.hya-help').boundingBox();
         expect(card!.x + card!.width).toBeLessThanOrEqual(fab!.x);
@@ -490,7 +490,7 @@ for (const width of [375, 768, 1440]) {
     await bookDoctor(page, /dr. Rina/);
     await page.getByRole('link', { name: 'Tampilkan QR check-in' }).click();
     await expect(page.locator('.qr-card')).toBeVisible();
-    // Wherever the page is scrolled, the bubble never sits on the QR the desk has to scan.
+    // Di mana pun halaman digulir, gelembung tidak pernah menutupi QR yang harus dipindai petugas.
     const onQr = () =>
       page.evaluate(() => {
         const bubble = document.querySelector('.hya-fab')!;
@@ -508,7 +508,7 @@ for (const width of [375, 768, 1440]) {
       await expect.poll(onQr).toBe(false);
     }
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    // No room is reserved for the bubble: at the page end it tucks away over a control instead.
+    // Tidak ada ruang khusus untuk gelembung: di ujung halaman, gelembung menyingkir saat menutupi kontrol.
     const covered = () =>
       page.evaluate(() => {
         const bubble = document.querySelector('.hya-fab')!;
@@ -544,9 +544,9 @@ test('the last section ends right above the bottom nav, with no band for the Hya
     });
   const fab = page.locator('.hya-fab');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  // Only the page's own 28px bottom padding is left above the nav.
+  // Hanya padding bawah 28px milik halaman yang tersisa di atas navigasi.
   expect(await gap()).toBeLessThanOrEqual(29);
-  // Home ends with the Hya card; the bubble floats beside it (Figma 43:2 frame 04).
+  // Beranda diakhiri kartu Hya; gelembung melayang di sampingnya (Figma 43:2 frame 04).
   await expect(fab).toBeVisible();
   const card = await page.locator('.hya-help').boundingBox();
   const bubble = await fab.boundingBox();
@@ -577,10 +577,10 @@ test('first paint and refresh stay stable (CLS ≤ 0.1) with the guide shown', a
   expect(await cls()).toBeLessThanOrEqual(0.1);
 });
 
-// A delete is two requests, queued behind live polling on PHP's one-request-at-a-time server.
+// Penghapusan terdiri dari dua request, mengantre di belakang polling live pada server PHP yang melayani satu request sekaligus.
 const ROUND_TRIP = { timeout: 20_000 };
 
-/** Fails the test if any screen falls back to the browser's own confirm or alert. */
+/** Menggagalkan tes bila ada layar yang memakai confirm atau alert bawaan browser. */
 function noNativeDialogs(page: Page) {
   page.on('dialog', (dialog) => {
     void dialog.dismiss();
@@ -606,7 +606,7 @@ test('deleting a polyclinic is confirmed, survives errors and is sent once', asy
   const confirm = dialog.locator('.delete-confirm');
   const cancel = dialog.getByRole('button', { name: 'Batal' });
 
-  // Editing the clinic that is about to go: its form must close with it.
+  // Sedang mengubah poliklinik yang akan dihapus: formulirnya harus ikut tertutup.
   await row.getByRole('button', { name: 'Ubah' }).click();
   await trigger.click();
   await expect(dialog.locator('.delete-target')).toContainText('Anak');
@@ -614,7 +614,7 @@ test('deleting a polyclinic is confirmed, survives errors and is sent once', asy
   await expect(dialog.locator('.delete-target')).toContainText(/1 dokter · \d+ antrean terkait/);
   await expect(dialog.locator('.delete-note li')).toHaveCount(3);
   await expect(cancel).toBeFocused();
-  await page.waitForTimeout(300); // let the opening animation finish before measuring
+  await page.waitForTimeout(300); // tunggu animasi pembukaan selesai sebelum mengukur
   const scan = await new AxeBuilder({ page }).include('.delete-dialog').analyze();
   expect(scan.violations).toEqual([]);
 
@@ -630,7 +630,7 @@ test('deleting a polyclinic is confirmed, survives errors and is sent once', asy
     await page.screenshot({ path: `test-results/delete-polyclinic-${width}.png` });
   }
 
-  // Tab stays inside; Esc and Batal change nothing and hand focus back.
+  // Tab tetap di dalam; Esc dan Batal tidak mengubah apa pun dan mengembalikan fokus.
   await page.keyboard.press('Tab');
   await expect(confirm).toBeFocused();
   await page.keyboard.press('Shift+Tab');
@@ -644,7 +644,7 @@ test('deleting a polyclinic is confirmed, survives errors and is sent once', asy
   await expect(row).toBeVisible();
   expect(sent).toBe(0);
 
-  // A lost connection and a server error keep the dialog and the record.
+  // Koneksi terputus dan error server tetap mempertahankan dialog dan datanya.
   const route = '**/petugas/poliklinik/*';
   await trigger.click();
   await page.route(route, (request) => request.abort());
@@ -660,7 +660,7 @@ test('deleting a polyclinic is confirmed, survives errors and is sent once', asy
   await expect(page.locator('dialog')).toHaveCount(1);
   await page.unroute(route);
 
-  // While the request runs, nothing can send it again or close the dialog.
+  // Selama request berjalan, tidak ada yang bisa mengirimnya lagi atau menutup dialog.
   let release!: () => void;
   const held = new Promise<void>((done) => (release = done));
   await page.route(route, async (request) => {
@@ -687,7 +687,7 @@ test('deleting a polyclinic is confirmed, survives errors and is sent once', asy
   await expect(page.locator('main')).toBeFocused();
   await page.unroute(route);
 
-  // Deleted by a colleague in the meantime: said so in the dialog, no error screen.
+  // Sudah dihapus rekan kerja sementara itu: diberitahukan di dialog, tanpa layar error.
   const heart = page.locator('tr', { hasText: 'Ruang A-210' });
   await heart.getByRole('button', { name: 'Hapus' }).click();
   const colleague = await asStaff(browser, 'dina');
@@ -737,7 +737,7 @@ test('patient data, a visit and companion access are removed through the same di
   await expect(record).toHaveCount(0);
   await expect(page.locator('.delete-dialog')).toHaveCount(0);
 
-  // Companion: stop following a visit.
+  // Pendamping: berhenti mengikuti kunjungan.
   await bookDoctor(page, /dr. Rina/);
   await page.getByRole('link', { name: 'Bagikan ke pendamping' }).click();
   await page.getByRole('button', { name: 'Bagikan tautan aman' }).click();
@@ -761,7 +761,7 @@ test('patient data, a visit and companion access are removed through the same di
   await expect(companion.getByText('Anda berhenti memantau kunjungan ini.')).toBeVisible();
   await companion.context().close();
 
-  // The visit itself: a second tab cancels first, so the dialog reports the server's refusal.
+  // Kunjungannya sendiri: tab kedua membatalkan lebih dulu, jadi dialog melaporkan penolakan dari server.
   await page.goto('/kunjungan');
   const open = page.getByRole('button', { name: 'Batalkan kunjungan' });
   const visit = page.getByRole('dialog', { name: 'Batalkan kunjungan?' });
@@ -784,7 +784,7 @@ test('patient data, a visit and companion access are removed through the same di
   await expect(page.locator('.delete-dialog')).toHaveCount(0);
 });
 
-/** Changes the seeded data behind the app's back. */
+/** Mengubah data hasil seeding tanpa sepengetahuan aplikasi. */
 function sql(statement: string, ...values: string[]) {
   const database = new DatabaseSync(resolve('database/e2e.sqlite'));
   database.exec('PRAGMA busy_timeout = 5000');
@@ -805,7 +805,7 @@ test('check-in and no-show in the booking list are confirmed in the HyTrack dial
   await login(page, 'dina');
   await page.getByRole('button', { name: 'Daftar booking' }).click();
   const filters = page.getByRole('form', { name: 'Filter booking' });
-  // The selects follow the server's answer, and the next filter builds on its URL.
+  // Pilihan filter mengikuti jawaban server, dan filter berikutnya dibangun dari URL-nya.
   const filter = async (clinic: string, status: string) => {
     const select = filters.getByLabel('Poliklinik');
     await select.selectOption({ label: clinic });
@@ -821,7 +821,7 @@ test('check-in and no-show in the booking list are confirmed in the HyTrack dial
   const detail = page.locator('.booking-detail');
   const any = page.locator('.delete-dialog');
 
-  // Check-in: the card identifies the patient; Batal and Esc send nothing.
+  // Check-in: kartu mengenali pasien; Batal dan Esc tidak mengirim apa pun.
   await open(first);
   const arrive = detail.getByRole('button', { name: 'Konfirmasi hadir' });
   await arrive.click();
@@ -829,7 +829,7 @@ test('check-in and no-show in the booking list are confirmed in the HyTrack dial
   await expect(checkIn.locator('.delete-target')).toContainText(`Nomor ${first} · Anak`);
   await expect(checkIn.locator('.delete-target')).toContainText('dr. Andi Wirawan');
   await expect(checkIn.getByRole('button', { name: 'Batal' })).toBeFocused();
-  await page.waitForTimeout(300); // let the opening animation finish before measuring
+  await page.waitForTimeout(300); // tunggu animasi pembukaan selesai sebelum mengukur
   expect((await new AxeBuilder({ page }).include('.delete-dialog').analyze()).violations).toEqual(
     [],
   );
@@ -839,7 +839,7 @@ test('check-in and no-show in the booking list are confirmed in the HyTrack dial
   await expect(arrive).toBeFocused();
   expect(sent).toEqual([]);
 
-  // A lost connection keeps the dialog; the retry is sent once, even when clicked twice.
+  // Koneksi terputus mempertahankan dialog; percobaan ulang dikirim sekali, walau diklik dua kali.
   await arrive.click();
   await page.route('**/petugas/check-in', (request) => request.abort());
   await checkIn.locator('.delete-confirm').click();
@@ -847,12 +847,12 @@ test('check-in and no-show in the booking list are confirmed in the HyTrack dial
   await page.unroute('**/petugas/check-in');
   sent.length = 0;
   await checkIn.locator('.delete-confirm').dblclick();
-  // The booking leaves the "Belum check-in" list, and the dialog still closes cleanly.
+  // Booking keluar dari daftar "Belum check-in", dan dialog tetap tertutup dengan rapi.
   await expect(any).toHaveCount(0, ROUND_TRIP);
   await expect(rows).toHaveCount(3);
   expect(sent).toEqual(['/petugas/check-in']);
 
-  // No-show after the check-in deadline.
+  // Tidak hadir setelah batas check-in.
   sql('UPDATE queues SET checkin_deadline = ? WHERE queue_number = ?', '2000-01-01', second);
   await page.reload();
   await page.getByRole('button', { name: 'Daftar booking' }).click();
@@ -874,7 +874,7 @@ test('check-in and no-show in the booking list are confirmed in the HyTrack dial
   await expect(any).toHaveCount(0, ROUND_TRIP);
   await expect(rows).toHaveCount(2);
 
-  // A queue rule refuses a check-in that someone else already recorded.
+  // Aturan antrean menolak check-in yang sudah dicatat orang lain.
   await open(third);
   await detail.getByRole('button', { name: 'Konfirmasi hadir' }).click();
   sql("UPDATE queues SET queue_status = 'waiting' WHERE queue_number = ?", third);
@@ -883,7 +883,7 @@ test('check-in and no-show in the booking list are confirmed in the HyTrack dial
   await checkIn.getByRole('button', { name: 'Batal' }).click();
   await expect(any).toHaveCount(0);
 
-  // No-show after a repeat call.
+  // Tidak hadir setelah panggilan ulang.
   await filter('Jantung', 'serving');
   await expect(rows).toHaveCount(1, ROUND_TRIP);
   await rows.getByRole('button', { name: 'Detail' }).click();
