@@ -3,18 +3,22 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Sends WhatsApp text messages through the Wangsaf gateway (docs.wangsaf.com). The API key
  * lives only in the server environment (WANGSAF_API_KEY); it also picks the sending device.
  */
-class WhatsApp
+class WhatsApp extends HttpGateway
 {
-    public function enabled(): bool
+    protected function service(): string
     {
-        return $this->key() !== '';
+        return 'wangsaf';
+    }
+
+    protected function keyHeader(): string
+    {
+        return 'Api-Key';
     }
 
     /** @param  string  $phone  normalized number, e.g. "6281234567890" */
@@ -25,14 +29,10 @@ class WhatsApp
         }
 
         try {
-            $response = Http::acceptJson()
-                ->withHeader('Api-Key', $this->key())
-                ->connectTimeout(3)
-                ->timeout(10)
-                ->post(rtrim((string) config('services.wangsaf.url'), '/').'/chat/send-text', [
-                    'target' => $phone.'@s.whatsapp.net',
-                    'message' => $message,
-                ]);
+            $response = $this->request(10)->post(rtrim($this->setting('url'), '/').'/chat/send-text', [
+                'target' => $phone.'@s.whatsapp.net',
+                'message' => $message,
+            ]);
         } catch (ConnectionException) {
             Log::warning('Wangsaf could not be reached.');
 
@@ -51,10 +51,5 @@ class WhatsApp
         ]);
 
         return false;
-    }
-
-    private function key(): string
-    {
-        return trim((string) config('services.wangsaf.key'));
     }
 }
