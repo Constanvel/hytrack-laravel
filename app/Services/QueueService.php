@@ -122,22 +122,11 @@ class QueueService
         return $queue->refresh();
     }
 
-    /**
-     * Arrival confirmed. The official record names the staff member ($by) and how the ticket
-     * was identified ($method: qr | code). The demo simulation passes no staff, so its
-     * check-in is recognisable as unofficial (checkin_by_staff_id stays null).
-     */
+    /** Arrival confirmed by staff ($by), or by the demo simulation (no staff). See Queue::recordCheckIn(). */
     public function checkIn(Queue $queue, ?Staff $by = null, ?string $method = null): Queue
     {
         $queue = $this->transition($queue, QueueStatus::Waiting, function (Queue $queue) use ($by, $method) {
-            if ($queue->service_date !== HospitalTime::today()) {
-                throw new QueueRuleException('Check-in hanya dapat dilakukan pada tanggal layanan.');
-            }
-
-            // Server time, never a time sent by the browser.
-            $queue->checkin_at = now();
-            $queue->checkin_by_staff_id = $by?->staff_id;
-            $queue->checkin_method = $by ? ($method ?? 'code') : 'demo';
+            $queue->recordCheckIn($by, $method);
             $this->stage($queue, JourneyStage::CheckIn, StageStatus::Done, $by);
             $this->notify($queue, 'checked_in', 'Check-in berhasil. Anda masuk antrean dokter.', 'Tunggu di dekat ruang poliklinik.');
         });
@@ -209,7 +198,7 @@ class QueueService
     public function call(Queue $queue, ?Staff $by = null): Queue
     {
         return $this->transition($queue, QueueStatus::Serving, function (Queue $queue) use ($by) {
-            $queue->called_count = 1;
+            $queue->recordCall();
             $this->stage($queue, JourneyStage::Consultation, StageStatus::Active, $by);
             $this->notify($queue, 'called', "Nomor {$queue->queue_number} dipanggil.", 'Silakan masuk ke ruang pemeriksaan.');
         });
@@ -219,44 +208,22 @@ class QueueService
     {
         return DB::transaction(function () use ($queue) {
             $queue = Queue::whereKey($queue->queue_id)->lockForUpdate()->firstOrFail();
-
-            if ($queue->queue_status !== QueueStatus::Serving) {
-                throw new QueueRuleException('Hanya pasien yang sedang dipanggil dapat dipanggil ulang.');
-            }
-
-            $queue->increment('called_count');
+            $queue->recordRecall();
             $this->notify($queue, 'recalled', "Panggilan ulang untuk nomor {$queue->queue_number}.", 'Segera menuju ruang pemeriksaan.');
 
             return $queue;
         });
     }
 
-    /**
-     * "Tidak hadir" is recorded in two situations only:
-     * - not checked in (Booked) and the check-in deadline has passed;
-     * - checked in and called (Serving), but absent after at least one repeat call.
-     * Before the deadline a booked patient is simply "Belum check-in".
-     */
+    /** "Tidak hadir", only when Queue::recordNoShow() allows it. */
     public function markNoShow(Queue $queue, ?Staff $by = null): Queue
     {
         $queue = $this->transition($queue, QueueStatus::NoShow, function (Queue $queue) use ($by) {
-            if ($queue->queue_status === QueueStatus::Booked) {
-                if (! $queue->checkInClosed()) {
-                    throw new QueueRuleException('Pasien belum melewati batas check-in pukul '
-                        .HospitalTime::clock($queue->checkin_deadline).'. Statusnya masih Belum check-in.');
-                }
-                $this->stage($queue, JourneyStage::CheckIn, StageStatus::Skipped, $by);
-                $message = 'Anda tidak check-in sebelum batas waktu, sehingga ditandai tidak hadir.';
-            } else {
-                if ($queue->called_count < 2) {
-                    throw new QueueRuleException('Tandai tidak hadir hanya setelah panggilan ulang.');
-                }
-                $this->stage($queue, JourneyStage::Consultation, StageStatus::Skipped, $by);
-                $message = 'Anda tidak hadir saat dipanggil.';
-            }
-
-            $queue->no_show_at = now();
-            $queue->no_show_by_staff_id = $by?->staff_id;
+            $missed = $queue->recordNoShow($by);
+            $this->stage($queue, $missed, StageStatus::Skipped, $by);
+            $message = $missed === JourneyStage::CheckIn
+                ? 'Anda tidak check-in sebelum batas waktu, sehingga ditandai tidak hadir.'
+                : 'Anda tidak hadir saat dipanggil.';
             $this->endCompanions($queue);
             $this->notify($queue, 'no_show', $message, 'Hubungi petugas di meja check-in.');
         });
@@ -668,9 +635,7 @@ class QueueService
     }
 
     /**
-     * Cancellation. The row is kept (never deleted) with when, by whom and why.
-     * Patients may cancel before check-in; staff ($by) may also cancel a checked-in patient
-     * who has not been called yet. $force is for the demo reset only.
+     * Cancellation (rules in Queue::recordCancellation()). The row is never deleted.
      *
      * Quota rule: cancelled tickets no longer count against the doctor's daily quota, so the
      * slot opens again. They keep their number, so numbering never repeats.
@@ -679,29 +644,8 @@ class QueueService
     {
         DB::transaction(function () use ($queue, $force, $by, $reason) {
             $queue = Queue::whereKey($queue->queue_id)->lockForUpdate()->with('journeys')->firstOrFail();
-            $status = $queue->queue_status;
-
-            if ($by) {
-                if (! in_array($status, [QueueStatus::Booked, QueueStatus::Waiting], true)) {
-                    throw new QueueRuleException(match ($status) {
-                        QueueStatus::Cancelled => 'Booking ini sudah dibatalkan.',
-                        QueueStatus::Serving, QueueStatus::Laboratory, QueueStatus::Pharmacy => 'Pasien sudah dilayani; booking tidak dapat dibatalkan.',
-                        default => 'Booking yang sudah selesai tidak dapat dibatalkan.',
-                    });
-                }
-                if ($queue->service_date < HospitalTime::today()) {
-                    throw new QueueRuleException('Booking tanggal yang sudah lewat tidak dapat dibatalkan.');
-                }
-            } elseif (! $status->canBecome(QueueStatus::Cancelled) && ! ($force && $status->isActive())) {
-                throw new QueueRuleException('Kunjungan hanya dapat dibatalkan sebelum check-in.');
-            }
-
-            $queue->update([
-                'queue_status' => QueueStatus::Cancelled,
-                'cancelled_at' => now(),
-                'cancelled_by_staff_id' => $by?->staff_id,
-                'cancel_reason' => $reason !== null ? trim($reason) : ($by ? null : 'Dibatalkan oleh pasien'),
-            ]);
+            $queue->recordCancellation($by, $reason, $force);
+            $queue->save();
             // Stages that never happened are closed as skipped; finished ones keep their record.
             $queue->journeys()->whereIn('stage_status', [StageStatus::Pending, StageStatus::Active])
                 ->update(['stage_status' => StageStatus::Skipped, 'updated_by_staff_id' => $by?->staff_id]);
@@ -728,12 +672,10 @@ class QueueService
         return DB::transaction(function () use ($queue, $to, $apply) {
             $queue = Queue::whereKey($queue->queue_id)->lockForUpdate()->with('journeys')->firstOrFail();
 
-            if (! $queue->queue_status->canBecome($to)) {
-                throw new QueueRuleException('Tahap kunjungan tidak dapat dilewati atau diulang.');
-            }
-
+            // Checked before $apply, which still sees the old status.
+            $queue->assertCanMoveTo($to);
             $apply($queue);
-            $queue->queue_status = $to;
+            $queue->moveTo($to);
             $queue->save();
 
             return $queue;
